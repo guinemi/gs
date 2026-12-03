@@ -128,6 +128,12 @@
       opacity: 1;
     }
 
+    /* Capas maiores para Xbox Game Store e GeForce NOW Store */
+    .card.card-loja {
+      width: 215px;
+      height: 295px;
+    }
+
     .card img {
       width: 100%;
       height: 100%;
@@ -143,9 +149,16 @@
       opacity: 1;
     }
 
+    .card.card-loja.selecionado {
+      transform: scale(1.12);
+      border-color: #00e5ff;
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.65);
+    }
+
     @media (max-height: 500px) {
       header { padding: 10px 22px; }
       .card { width: 120px; height: 180px; }
+      .card.card-loja { width: 155px; height: 215px; }
     }
   </style>
 </head>
@@ -156,7 +169,6 @@
   <header>
     <div class="topo-esquerda">
       <button class="btn-topo" title="Voltar ao início" onclick="selecionar(0)">🏠</button>
-      <button class="btn-topo" title="Tela cheia e horizontal" onclick="ativarTelaCheia()">⛶</button>
       <div id="titulo-jogo">Sem jogos cadastrados</div>
     </div>
     <div class="info-topo">
@@ -173,16 +185,18 @@
     // COLOQUE SEUS JOGOS AQUI DENTRO
     // =========================================================================
     const JOGOS = [
-             {
+      {
         nome: "XBOX GAME STORE",
         capa: "https://raw.githubusercontent.com/guinemi/gs/refs/heads/main/1.png",
-        link: "https://play.xbox.com/gallery/games"
+        link: "https://play.xbox.com/gallery/games",
+        destaque: true
       },
       {
         nome: "GEFORCE NOW STORE",
         capa: "https://raw.githubusercontent.com/guinemi/gs/refs/heads/main/2.png",
-        link: "https://play.geforcenow.com/mall/#/layout/games/gameSectionGrid"
-      },  
+        link: "https://play.geforcenow.com/mall/#/layout/games/gameSectionGrid",
+        destaque: true
+      },
       {
         nome: "STARDEW VALLEY",
         capa: "https://cdn2.steamgriddb.com/thumb/992fbfcd780c3f522308d44f1b13ee19.jpg",
@@ -436,14 +450,13 @@
     ];
 
     // =========================================================================
-    // MOTOR DO LAUNCHER + SOM DE NAVEGAÇÃO + TELA CHEIA
+    // MOTOR DO LAUNCHER + SOM DE NAVEGAÇÃO
     // =========================================================================
     const listaEl = document.getElementById('lista-jogos');
     const tituloEl = document.getElementById('titulo-jogo');
     const statusEl = document.getElementById('status-controle');
     let atual = 0;
     let cards = [];
-    let telaCheiaAtivada = false;
     let audioCtx = null;
 
     function tocarSomTecla() {
@@ -472,39 +485,6 @@
       } catch (e) {}
     }
 
-    async function ativarTelaCheia() {
-      try {
-        const el = document.documentElement;
-        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-          if (el.requestFullscreen) {
-            await el.requestFullscreen({ navigationUI: "hide" });
-          } else if (el.webkitRequestFullscreen) {
-            await el.webkitRequestFullscreen();
-          }
-        }
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock("landscape").catch(() => {});
-        }
-        telaCheiaAtivada = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      } catch (e) {}
-    }
-
-    function noPrimeiroToque() {
-      if (telaCheiaAtivada) return;
-      ativarTelaCheia();
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        document.removeEventListener('pointerdown', noPrimeiroToque);
-        document.removeEventListener('touchstart', noPrimeiroToque);
-      }
-    }
-
-    document.addEventListener('pointerdown', noPrimeiroToque, { passive: true });
-    document.addEventListener('touchstart', noPrimeiroToque, { passive: true });
-
-    document.addEventListener('fullscreenchange', () => {
-      telaCheiaAtivada = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    });
-
     function atualizarRelogio() {
       const d = new Date();
       document.getElementById('relogio').textContent =
@@ -515,10 +495,10 @@
 
     JOGOS.forEach((jogo, i) => {
       const div = document.createElement('div');
-      div.className = 'card' + (i === 0 ? ' selecionado' : '');
+      const ehLoja = Boolean(jogo.destaque);
+      div.className = 'card' + (ehLoja ? ' card-loja' : '') + (i === 0 ? ' selecionado' : '');
       div.innerHTML = `<img src="${jogo.capa}" alt="${jogo.nome}">`;
       div.onclick = () => {
-        ativarTelaCheia();
         if (atual === i) abrirJogo(i);
         else selecionar(i, true);
       };
