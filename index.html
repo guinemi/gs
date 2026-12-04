@@ -1424,11 +1424,104 @@
       if (currentView === "library") renderLibrary(searchInput.value);
     }
 
+    function toRawGitHubUrl(url) {
+      const clean = (url || "").trim();
+      const match = clean.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i);
+      if (!match) return clean;
+      const [, user, repo, branch, path] = match;
+      return `https://raw.githubusercontent.com/${user}/${repo}/${branch}/${path}`;
+    }
+
+    function isWebUrl(url) {
+      return /^https?:\/\//i.test(url.trim());
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function openEmulatorTab({ title, system = "gba", romUrl = "" }) {
+      const sys = system === "psx" ? "psx" : "gba";
+      const core = sys === "psx" ? "pcsx_rearmed" : "mgba";
+      const rawUrl = toRawGitHubUrl(romUrl);
+      const safeTitle = escapeHtml(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
+      const jsTitle = JSON.stringify(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
+      const jsUrl = JSON.stringify(rawUrl || "");
+
+      const win = window.open("", "_blank");
+      if (win && win.document) {
+        win.document.open();
+        win.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle} — EmulatorJS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #05070b;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    #game {
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <script>
+    const romSource = ${jsUrl};
+    window.EJS_player = "#game";
+    window.EJS_core = "${core}";
+    window.EJS_gameName = ${jsTitle};
+    window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+    window.EJS_startOnLoaded = true;
+    window.EJS_language = "pt-BR";
+    if (romSource) {
+      window.EJS_gameUrl = romSource;
+    }
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const c = document.querySelector("canvas");
+        if (c && typeof c.focus === "function") c.focus();
+      }, 600);
+    });
+  <\/script>
+  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
+</body>
+</html>`);
+        win.document.close();
+        win.focus();
+      } else if (rawUrl && isWebUrl(rawUrl)) {
+        window.open(rawUrl, "_blank", "noopener,noreferrer");
+      }
+    }
+
     function openGame(game) {
       if (!game || !game.link) return;
       commitActivePlaytime();
       activeLaunchedGame = game;
       launchStartMs = Date.now();
+
+      if (game.sistema === "psx" || game.sistema === "gba") {
+        openEmulatorTab({
+          title: game.nome,
+          system: game.sistema,
+          romUrl: game.link
+        });
+        return;
+      }
+
       window.open(game.link, "_blank", "noopener,noreferrer");
     }
 
