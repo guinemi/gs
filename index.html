@@ -57,9 +57,10 @@
       height: 100%;
       display: flex;
       position: relative;
+      filter: saturate(1.14);
       background:
         linear-gradient(180deg, rgba(12, 15, 21, 0.58) 0%, rgba(10, 12, 17, 0.78) 100%),
-        url("https://images5.alphacoders.com/137/thumb-1920-1377065.png") center center / cover no-repeat;
+        url("https://4kwallpapers.com/images/walls/thumbs_3t/13302.png") center center / cover no-repeat;
     }
 
     .side-rail {
@@ -146,11 +147,12 @@
     }
 
     .top-bar {
-      min-height: 52px;
+      min-height: 58px;
       padding: 8px 34px 4px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 14px;
       color: #f1f5f9;
       flex-shrink: 0;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
@@ -160,11 +162,12 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .top-btn {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
       border: 2px solid rgba(255, 255, 255, 0.08);
       background: rgba(18, 22, 30, 0.55);
@@ -196,62 +199,126 @@
       backdrop-filter: blur(8px);
     }
 
+    .achievements-bar {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      gap: 14px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: rgba(15, 19, 27, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .ach-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      color: #f8fafc;
+    }
+
+    .ach-icon {
+      width: 16px;
+      height: 16px;
+      fill: #facc15;
+      flex-shrink: 0;
+    }
+
+    .ach-sep {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
     .top-status-group {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     .status-chip {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      height: 34px;
       gap: 6px;
-      padding: 5px 11px;
+      padding: 0 12px;
       border-radius: 999px;
-      background: rgba(15, 19, 27, 0.65);
+      background: rgba(15, 19, 27, 0.72);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
       font-size: 14px;
       font-weight: 600;
-      color: #f8fafc;
       line-height: 1;
     }
 
-    .status-chip svg {
-      width: 19px;
-      height: 19px;
+    .sys-icon {
+      width: 16px;
+      height: 16px;
       flex-shrink: 0;
+      display: block;
+    }
+
+    .battery-icon {
+      width: 19px;
+      height: 16px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .status-chip.is-offline .sys-icon {
+      opacity: 0.4;
     }
 
     .controller-chip {
-      border-color: rgba(148, 163, 184, 0.35);
-      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+      padding: 0 12px;
+      gap: 6px;
+    }
+
+    .controller-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #475569;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
     }
 
     .controller-chip.is-connected {
       background: rgba(20, 83, 45, 0.55);
       border-color: rgba(74, 222, 128, 0.65);
-      color: #86efac;
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.25);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
+    }
+
+    .controller-chip.is-connected .controller-led {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.95);
     }
 
     .clock {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       color: #ffffff;
       letter-spacing: 0.01em;
-    }
-
-    .battery-pct {
-      font-size: 13.5px;
-      font-weight: 700;
+      white-space: nowrap;
     }
 
     .content-area {
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 6px 38px 72px 20px;
+      padding: 6px 38px 34px 20px;
       min-height: 0;
       overflow-y: auto;
     }
@@ -265,7 +332,7 @@
     }
 
     .section {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       animation: bootFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
@@ -274,7 +341,7 @@
       display: flex;
       flex-direction: column;
       margin-bottom: 0;
-      min-height: 0;
+      min-height: 165px;
       animation-delay: 0.08s;
     }
 
@@ -289,15 +356,26 @@
     }
 
     .jump-row {
+      width: 100%;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 14px;
-      padding-right: 12px;
+      gap: 4px;
+      padding-right: 0;
+      align-items: start;
+    }
+
+    .jump-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      min-width: 0;
     }
 
     .jump-tile {
-      aspect-ratio: 0.88 / 1;
-      transform: scale(0.85);
+      width: 100%;
+      aspect-ratio: 0.92 / 1;
+      transform: scale(0.70);
       transform-origin: center;
       border-radius: 12px;
       background: var(--bg-tile);
@@ -308,8 +386,31 @@
       cursor: pointer;
       display: flex;
       align-items: flex-end;
-      padding: 10px;
+      padding: 8px 10px;
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .jump-below-label {
+      margin-top: -16px;
+      max-width: 88%;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #ffffff;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.98);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      position: relative;
+      z-index: 3;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+    }
+
+    .jump-slot:has(.jump-tile.selectable:hover) .jump-below-label,
+    .jump-slot:has(.jump-tile.selectable.is-focused) .jump-below-label {
+      transform: translateY(3px) scale(1.05);
     }
 
     .tile-cover {
@@ -373,10 +474,11 @@
     .tile-caption {
       position: relative;
       z-index: 2;
-      font-size: 11.5px;
-      font-weight: 600;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
       color: #ffffff;
-      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -390,7 +492,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      gap: 5px;
     }
 
     .mosaic-cell {
@@ -399,11 +501,15 @@
       min-width: 0;
       min-height: 0;
       border-radius: 8px;
-      background: var(--bg-tile);
+      background: rgba(18, 21, 28, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.08);
       position: relative;
       overflow: hidden;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .mosaic-cell.is-rotating {
+      opacity: 0.45;
     }
 
     .mosaic-cell img {
@@ -415,30 +521,18 @@
       display: block;
     }
 
-    .mosaic-mini-label {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3px;
-      font-size: 9px;
-      font-weight: 700;
-      color: #cbd5e1;
-      text-align: center;
-      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.96));
-    }
-
     .featured-row {
       flex: 1;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 24px;
-      min-height: 0;
+      min-height: 145px;
+      align-items: stretch;
     }
 
     .featured-card {
       height: 100%;
+      min-height: 145px;
       border-radius: 14px;
       background: var(--bg-tile);
       backdrop-filter: blur(8px);
@@ -448,7 +542,7 @@
       cursor: pointer;
       display: flex;
       align-items: flex-end;
-      padding: 16px 18px;
+      padding: 18px 20px;
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
     }
 
@@ -459,6 +553,23 @@
       height: 100%;
       object-fit: cover;
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .feat-wallpaper-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1.07);
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .feat-wallpaper-layer.is-active {
+      opacity: 1;
+      transform: scale(1);
     }
 
     .feat-shade {
@@ -535,10 +646,18 @@
       padding: 24px 0;
     }
 
+    .jump-tile.selectable:hover,
+    .jump-tile.selectable.is-focused {
+      border-color: var(--border-focus);
+      transform: translateY(-3px) scale(0.74);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 14px 28px rgba(0, 0, 0, 0.75);
+      z-index: 5;
+    }
+
     .selectable:hover,
     .selectable.is-focused {
       border-color: var(--border-focus);
-      transform: translateY(-4px) scale(0.91);
+      transform: translateY(-4px) scale(1.035);
       box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 14px 28px rgba(0, 0, 0, 0.75);
       z-index: 5;
     }
@@ -547,7 +666,7 @@
     .featured-card.selectable.is-focused,
     .lib-card.selectable:hover,
     .lib-card.selectable.is-focused {
-      transform: translateY(-4px) scale(1.015);
+      transform: translateY(3px) scale(1.015);
     }
 
     .selectable:hover .tile-cover,
@@ -567,6 +686,11 @@
 
     .selectable:hover .feat-cover,
     .selectable.is-focused .feat-cover {
+      transform: scale(1.06);
+    }
+
+    .selectable:hover .feat-wallpaper-layer.is-active,
+    .selectable.is-focused .feat-wallpaper-layer.is-active {
       transform: scale(1.06);
     }
 
@@ -739,31 +863,42 @@
           <input type="text" id="searchInput" class="lib-search-input hidden" placeholder="Buscar na Game Library..." />
         </div>
 
+        <div id="achievementsBar" class="achievements-bar" aria-label="Conquistas e tempo de jogo">
+          <span class="ach-stat" title="Conquistas">
+            <svg class="ach-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 4h-1V3H7v1H6a2 2 0 0 0-2 2v2a4 4 0 0 0 3.2 3.92A5.01 5.01 0 0 0 11 15.9V18H8v2h8v-2h-3v-2.1a5.01 5.01 0 0 0 3.8-3.98A4 4 0 0 0 20 8V6a2 2 0 0 0-2-2ZM6 8V6h1v3.83A2 2 0 0 1 6 8Zm12 0a2 2 0 0 1-1 1.83V6h1v2Z"/>
+            </svg>
+            <span id="achTrophies">0/0</span>
+          </span>
+          <span class="ach-sep"></span>
+          <span id="achPlaytime" class="ach-stat" title="Tempo jogado neste jogo">0.0h</span>
+          <span class="ach-sep"></span>
+          <span id="achPoints" class="ach-stat" title="Pontos">0 pts</span>
+        </div>
+
         <div class="top-status-group">
-          <div id="controllerStatus" class="status-chip controller-chip" title="Status do controle">
-            <svg viewBox="0 0 24 24" fill="currentColor">
+          <div id="controllerStatus" class="status-chip controller-chip" title="Controle">
+            <svg class="sys-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M6.8 6.5h10.4a4.8 4.8 0 0 1 4.73 5.56l-.68 4.4A2.5 2.5 0 0 1 16.5 18l-2.3-2.3h-4.4L7.5 18a2.5 2.5 0 0 1-4.75-1.54l-.68-4.4A4.8 4.8 0 0 1 6.8 6.5Zm1.7 3.2v1.6H6.9v1.6h1.6v1.6h1.6v-1.6h1.6v-1.6h-1.6V9.7H8.5Zm7.8 2.4a1.15 1.15 0 1 0 0-2.3 1.15 1.15 0 0 0 0 2.3Zm2.2-1.9a1.15 1.15 0 1 0-2.3 0 1.15 1.15 0 0 0 2.3 0Z"/>
             </svg>
-            <span id="controllerLabel">Sem controle</span>
+            <span id="controllerLed" class="controller-led" aria-hidden="true"></span>
           </div>
 
-          <div id="netStatus" class="status-chip" title="Conexão de internet">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-              <path d="M2.5 8.5a14.5 14.5 0 0 1 19 0"/>
-              <path d="M6 12.5a9.5 9.5 0 0 1 12 0"/>
-              <path d="M9.5 16.5a4.5 4.5 0 0 1 5 0"/>
-              <circle cx="12" cy="19.5" r="1.2" fill="currentColor" stroke="none"/>
+          <div id="netStatus" class="status-chip" title="Internet">
+            <svg class="sys-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.2 8.6a15 15 0 0 1 19.6 0"/>
+              <path d="M5.7 12.3a10 10 0 0 1 12.6 0"/>
+              <path d="M9.2 16a5 5 0 0 1 5.6 0"/>
+              <circle cx="12" cy="19.3" r="1.25" fill="currentColor" stroke="none"/>
             </svg>
-            <span id="netLabel">Online</span>
           </div>
 
           <div id="batteryStatus" class="status-chip" title="Bateria">
-            <svg viewBox="0 0 26 16" fill="none">
-              <rect x="1" y="2" width="21" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/>
-              <path d="M24 6v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              <rect id="batteryFill" x="3.2" y="4.2" width="14.5" height="7.6" rx="1.5" fill="#4ade80"/>
+            <svg class="battery-icon" viewBox="0 0 22 14" fill="none" aria-hidden="true">
+              <rect x="1" y="2" width="17.5" height="10" rx="2.4" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M20.3 5.2v3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <rect id="batteryFill" x="2.8" y="3.8" width="13.9" height="6.4" rx="1.1" fill="#f8fafc"/>
             </svg>
-            <span id="batteryLabel" class="battery-pct">100%</span>
           </div>
 
           <div class="status-chip">
@@ -826,15 +961,38 @@
     const PASTA_ROMS_GITHUB = "https://github.com/guinemi/ROMS-PS1-GBA";
     const PASTA_CAPAS_PADRAO = "capas";
 
+    const XBOX_WALLPAPERS = [
+      "https://xboxwire.thesourcemediaassets.com/sites/8/2026/12/FY26-Social-FPD_12-3-2026_1920x1080-b4f2f8c938b320f21cf2.jpg",
+      "https://xboxwire.thesourcemediaassets.com/sites/8/2026/06/XBOX_GamePass_Announcement_16x9_06.16.2026_PT-BR-1512c80905b21cb902c1.jpg",
+      "https://criticalhits.com.br/wp-content/uploads/2023/03/xbox-game-pass-02.jpg",
+      "https://xboxwire.thesourcemediaassets.com/sites/8/2026/06/HERO-792e4ff38fced0e3db23.jpg",
+      "https://f.i.uol.com.br/fotografia/2024/06/10/17180345126667205029890_1718034512_3x2_rt.jpg",
+      "https://img.odcdn.com.br/wp-content/uploads/2026/07/XBox-ChatGPT-1920x1080.png"
+    ];
+
+    const GFN_WALLPAPERS = [
+      "https://sm.ign.com/ign_in/screenshot/default/nvidia-geforce-now_ykaj.jpg",
+      "https://s2-techtudo.glbimg.com/5AQBNW9b2dVnZ0zM0jQgwyEl8E0=/0x0:1458x812/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2021/X/H/UMXGu2TMA3dxfsBbGuvg/geforce-now-jogos.jpg",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSSjKF2dvIM6O_TtbrSHeApBbvLyF1ygAg6AfsIjS2NoJj3Vybgz3daX60&s=10",
+      "https://www.acidadeon.com/tudoep/wp-content/uploads/sites/10/2026/08/unnamed-2026-08-06T153121.172.jpg",
+      "https://s2-techtudo.glbimg.com/ktMT9FlsjwBiZty48LvcN4icnGU=/0x0:1200x675/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2026/K/l/aF89D5RvCXTKXztw1cNA/geforce-now-10-jogos.jpg",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7SrzqgFyjbbv1DKUWAh0t9EjsLdhBOJxRvGKsNrdAL4r_jeMX_AV5FmhI&s=10",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXxByDqrzaX_AIZrigbik03Lvo3hQIKGYalYmkVrhjNMcd0Q8ATHQOPKs&s=10",
+      "https://cdn.mos.cms.futurecdn.net/uvkW9YeGk7Dhuc5VnUCPkW.png",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7dNYcJXGpnZmmg80CImEl1KXS5kibqe8igzPnoDailI_Rq1qzUYztQZc&s=10"
+    ];
+
     const DESTAQUES = [
       {
         nome: "XBOX GAME STORE",
-        capa: "https://www.adrenaline.com.br/wp-content/uploads/2020/06/xbox_store_logo.jpg",
+        capa: XBOX_WALLPAPERS[0],
+        wallpapers: XBOX_WALLPAPERS,
         link: "https://play.xbox.com/gallery/games"
       },
       {
         nome: "GEFORCE NOW STORE",
-        capa: "https://pclabs.com.br/wp-content/uploads/2024/11/4d474520-d87f-4b4a-bc18-2ca63327147d.jpg",
+        capa: GFN_WALLPAPERS[0],
+        wallpapers: GFN_WALLPAPERS,
         link: "https://play.geforcenow.com/mall/#/layout/games/gameSectionGrid"
       }
     ];
@@ -843,15 +1001,26 @@
     const EXTENSOES_CAPA_IMG = ["png", "jpg", "jpeg", "webp", "gif"];
     const ROM_SOURCE_STORAGE_KEY = "portable_ui_github_rom_source_v1";
     const COVER_FOLDER_STORAGE_KEY = "portable_ui_github_cover_folder_v1";
+    const PLAYTIME_STORAGE_KEY = "portable_ui_game_playtime_seconds_v1";
 
+    let JOGOS_LIB = [];
     let JOGOS = [...DESTAQUES];
 
     const jumpRow = document.getElementById("jumpRow");
     const featuredRow = document.getElementById("featuredRow");
     const libraryGrid = document.getElementById("libraryGrid");
+    const libraryCount = document.getElementById("libraryCount");
+    const emptyLibrary = document.getElementById("emptyLibrary");
     const homeView = document.getElementById("homeView");
     const libraryView = document.getElementById("libraryView");
     const searchInput = document.getElementById("searchInput");
+    const btnBack = document.getElementById("btnBack");
+    const btnSearch = document.getElementById("btnSearch");
+
+    const achievementsBar = document.getElementById("achievementsBar");
+    const achTrophies = document.getElementById("achTrophies");
+    const achPlaytime = document.getElementById("achPlaytime");
+    const achPoints = document.getElementById("achPoints");
 
     const railHome = document.getElementById("railHome");
     const railConfig = document.getElementById("railConfig");
@@ -863,6 +1032,89 @@
 
     let currentView = "home";
     let focusIndex = 3;
+    let mosaicOffset = 0;
+    let hoveredHomeGame = null;
+    let activeLaunchedGame = null;
+    let launchStartMs = null;
+
+    const featuredSlideshowState = new WeakMap();
+
+    function getPlaytimeMap() {
+      try {
+        const raw = localStorage.getItem(PLAYTIME_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function savePlaytimeMap(map) {
+      try {
+        localStorage.setItem(PLAYTIME_STORAGE_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
+    function getGameKey(game) {
+      if (!game) return "";
+      return (game.link || game.nome || "").trim().toLowerCase();
+    }
+
+    function getGamePlaytimeSeconds(game) {
+      const key = getGameKey(game);
+      if (!key) return 0;
+      const map = getPlaytimeMap();
+      let total = Number(map[key] || 0);
+      if (activeLaunchedGame && launchStartMs && getGameKey(activeLaunchedGame) === key) {
+        total += Math.max(0, Math.floor((Date.now() - launchStartMs) / 1000));
+      }
+      return total;
+    }
+
+    function commitActivePlaytime() {
+      if (!activeLaunchedGame || !launchStartMs) return;
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - launchStartMs) / 1000));
+      launchStartMs = Date.now();
+      if (elapsedSec <= 0) return;
+
+      const key = getGameKey(activeLaunchedGame);
+      if (!key) return;
+      const map = getPlaytimeMap();
+      map[key] = Number(map[key] || 0) + elapsedSec;
+      savePlaytimeMap(map);
+    }
+
+    function formatHours(seconds) {
+      const hours = Math.max(0, Number(seconds || 0)) / 3600;
+      return `${hours.toFixed(1)}h`;
+    }
+
+    function getInspectedHomeGame() {
+      if (currentView !== "home" || isConfigOpen()) return null;
+      if (hoveredHomeGame) return hoveredHomeGame;
+      const items = getSelectableItems();
+      const currentEl = items[focusIndex];
+      if (!currentEl) return null;
+      const jumpTiles = Array.from(jumpRow.querySelectorAll(".jump-tile.selectable"));
+      const idx = jumpTiles.indexOf(currentEl);
+      if (idx >= 0 && idx < 4) {
+        return JOGOS.slice(0, 4)[idx] || null;
+      }
+      return null;
+    }
+
+    function updateAchievementsBar() {
+      if (!achievementsBar) return;
+      const showBar = currentView === "home";
+      achievementsBar.classList.toggle("hidden", !showBar);
+      if (!showBar) return;
+
+      const game = getInspectedHomeGame();
+      const sec = game ? getGamePlaytimeSeconds(game) : 0;
+      achTrophies.textContent = "0/0";
+      achPlaytime.textContent = formatHours(sec);
+      achPoints.textContent = "0 pts";
+    }
 
     function isConfigOpen() {
       return !configModal.classList.contains("hidden");
@@ -1081,10 +1333,10 @@
 
           if (EXTENSOES_CAPA_IMG.includes(ext)) {
             registrarEntradaCapa(entradas, entry.name, rawUrl);
-          } else {
+          } else if (["txt", "md", "json", "csv", "lst", "list"].includes(ext)) {
             try {
-              const conteudo = await lerTextoDeArquivoGitHub(entry, parsed.owner, parsed.repo, parsed.ref, folderPath);
-              for (const par of extrairParesDoTexto(conteudo, entry.name)) {
+              const txt = await lerTextoDeArquivoGitHub(entry, parsed.owner, parsed.repo, parsed.ref, folderPath);
+              for (const par of extrairParesDoTexto(txt, entry.name)) {
                 registrarEntradaCapa(entradas, par.nome, par.url);
               }
             } catch (_) {}
@@ -1095,96 +1347,413 @@
       return entradas;
     }
 
-    function acharCapaNaPasta(listaCapas, filename, gameTitle) {
-      if (!Array.isArray(listaCapas) || !listaCapas.length) return "";
+    function encontrarCapaParaJogo(nomeArquivo, entradasCapas) {
+      if (!entradasCapas || !entradasCapas.length) return "";
+      const chaveJogo = normalizeKey(nomeArquivo);
+      const tokensJogo = tokensRelevantes(nomeArquivo);
 
-      const chaves = [normalizeKey(filename), normalizeKey(gameTitle)].filter(Boolean);
-      for (const k of chaves) {
-        const exata = listaCapas.find(item => item.chave === k);
-        if (exata) return exata.url;
-      }
+      const exata = entradasCapas.find(e => e.chave && e.chave === chaveJogo);
+      if (exata) return exata.url;
 
-      const jogoTokens = [...new Set([...tokensRelevantes(filename), ...tokensRelevantes(gameTitle)])];
-      if (!jogoTokens.length) return "";
+      let melhor = null;
+      let melhorScore = 0;
 
-      let melhorUrl = "";
-      let melhorPontuacao = 0;
-
-      for (const item of listaCapas) {
-        if (!item.tokens || !item.tokens.length) continue;
+      for (const entrada of entradasCapas) {
+        if (!entrada.tokens.length || !tokensJogo.length) continue;
         let matches = 0;
-        for (const tCapa of item.tokens) {
-          if (jogoTokens.some(tJogo => tJogo === tCapa || (tJogo.length >= 4 && tCapa.length >= 4 && (tJogo.startsWith(tCapa) || tCapa.startsWith(tJogo))))) {
-            matches++;
-          }
+        for (const tk of tokensJogo) {
+          if (entrada.tokens.includes(tk)) matches++;
         }
-        const score = matches / item.tokens.length;
-        if (matches >= 1 && score >= 0.5 && (matches > melhorPontuacao || (matches === melhorPontuacao && score > 0.5))) {
-          melhorPontuacao = matches;
-          melhorUrl = item.url;
+        const score = matches / Math.max(tokensJogo.length, entrada.tokens.length);
+        if (matches > 0 && score > melhorScore) {
+          melhorScore = score;
+          melhor = entrada;
         }
       }
 
-      return melhorUrl;
+      return melhor && melhorScore >= 0.4 ? melhor.url : "";
     }
 
-    function toRawGitHubUrl(url) {
-      const clean = (url || "").trim();
-      const match = clean.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i);
-      if (!match) return clean;
-      const [, user, repo, branch, path] = match;
-      return `https://raw.githubusercontent.com/${user}/${repo}/${branch}/${path}`;
-    }
-
-    async function carregarRomsDaPasta() {
+    async function carregarJogosDoGitHub() {
       const sourceUrl = getRomSourceUrl();
       const coverFolder = getCoverFolder();
       const parsed = parseGitHubFolder(sourceUrl);
       if (!parsed) {
+        JOGOS_LIB = [];
         JOGOS = [...DESTAQUES];
-        renderCards();
+        renderHome();
+        if (currentView === "library") renderLibrary(searchInput.value);
         return;
       }
 
       try {
-        const [dataRoms, listaCapas] = await Promise.all([
+        const [items, entradasCapas] = await Promise.all([
           listarConteudoGitHub(parsed.owner, parsed.repo, parsed.ref, parsed.path),
           carregarMapaCapas(parsed, coverFolder)
         ]);
 
-        const files = Array.isArray(dataRoms) ? dataRoms : [];
-        const romGames = files
-          .filter((entry) => {
-            if (!entry || entry.type !== "file" || !entry.name) return false;
-            const ext = entry.name.split(".").pop().toLowerCase();
+        const romFiles = (Array.isArray(items) ? items : [])
+          .filter(item => {
+            if (!item || item.type !== "file" || !item.name) return false;
+            const ext = item.name.split(".").pop().toLowerCase();
             return EXTENSOES_ROM.includes(ext);
           })
-          .map((entry) => {
-            const title = formatGameTitle(entry.name);
-            const system = detectSystem(entry.name);
-            const directUrl =
-              entry.download_url ||
-              `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${parsed.ref}/${parsed.path ? `${parsed.path}/` : ""}${encodeURIComponent(entry.name)}`;
+          .sort((a, b) => a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" }));
 
-            return {
-              nome: title,
-              arquivo: entry.name,
-              capa: acharCapaNaPasta(listaCapas, entry.name, title),
-              sistema: system,
-              link: directUrl
-            };
-          });
+        const romGames = romFiles.map(file => {
+          const rawUrl =
+            file.download_url ||
+            `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${parsed.ref}/${parsed.path ? parsed.path + "/" : ""}${encodeURIComponent(file.name)}`;
+          return {
+            nome: formatGameTitle(file.name),
+            capa: encontrarCapaParaJogo(file.name, entradasCapas),
+            link: rawUrl,
+            sistema: detectSystem(file.name),
+            isRom: true
+          };
+        });
 
-        JOGOS = [...DESTAQUES, ...romGames];
+        JOGOS_LIB = romGames;
+        JOGOS = [...romGames, ...DESTAQUES];
       } catch (_) {
+        JOGOS_LIB = [];
         JOGOS = [...DESTAQUES];
       }
 
-      if (currentView === "home") {
-        renderCards();
-        applyFocus(focusIndex, false);
+      renderHome();
+      if (currentView === "library") renderLibrary(searchInput.value);
+    }
+
+    function openGame(game) {
+      if (!game || !game.link) return;
+      commitActivePlaytime();
+      activeLaunchedGame = game;
+      launchStartMs = Date.now();
+      window.open(game.link, "_blank", "noopener,noreferrer");
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        commitActivePlaytime();
+      } else if (activeLaunchedGame) {
+        commitActivePlaytime();
+        updateAchievementsBar();
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      if (activeLaunchedGame) {
+        commitActivePlaytime();
+        updateAchievementsBar();
+      }
+    });
+
+    window.addEventListener("beforeunload", commitActivePlaytime);
+
+    function createCoverElement(game, extraClass = "") {
+      if (game && game.capa) {
+        const img = document.createElement("img");
+        img.className = extraClass || "tile-cover";
+        img.src = game.capa;
+        img.alt = game.nome || "Capa";
+        img.loading = "lazy";
+        img.onerror = function () {
+          this.remove();
+        };
+        return img;
+      }
+
+      const art = document.createElement("div");
+      art.className = `tile-auto-art ${game && game.sistema === "psx" ? "is-psx" : ""}`;
+
+      const tag = document.createElement("span");
+      tag.className = "tile-sys-tag";
+      tag.textContent = (game && game.sistema ? game.sistema : "GAME").toUpperCase();
+
+      const title = document.createElement("span");
+      title.className = "tile-auto-title";
+      title.textContent = (game && game.nome) || "Jogo";
+
+      art.appendChild(tag);
+      art.appendChild(title);
+      return art;
+    }
+
+    function getPoolParaMosaico() {
+      const comCapa = JOGOS_LIB.filter(j => j && j.capa);
+      if (comCapa.length) return comCapa;
+      const todos = JOGOS_LIB.filter(j => j && j.nome);
+      return todos.length ? todos : DESTAQUES;
+    }
+
+    function popularCelulaMosaico(cell, game) {
+      cell.innerHTML = "";
+      if (game && game.capa) {
+        const img = document.createElement("img");
+        img.src = game.capa;
+        img.alt = game.nome || "";
+        img.loading = "lazy";
+        img.onerror = function () {
+          this.remove();
+        };
+        cell.appendChild(img);
+      }
+    }
+
+    function renderMosaicCells(mosaicEl) {
+      const pool = getPoolParaMosaico();
+      const cells = mosaicEl.querySelectorAll(".mosaic-cell");
+      cells.forEach((cell, idx) => {
+        const game = pool[(mosaicOffset + idx) % pool.length];
+        popularCelulaMosaico(cell, game);
+      });
+    }
+
+    function rotacionarQuintaCapa() {
+      const pool = getPoolParaMosaico();
+      if (pool.length <= 1) return;
+      mosaicOffset = (mosaicOffset + 1) % pool.length;
+
+      const mosaicEl = jumpRow.querySelector(".mosaic-tile");
+      if (!mosaicEl) return;
+
+      const cells = mosaicEl.querySelectorAll(".mosaic-cell");
+      cells.forEach(cell => cell.classList.add("is-rotating"));
+
+      setTimeout(() => {
+        renderMosaicCells(mosaicEl);
+        cells.forEach(cell => cell.classList.remove("is-rotating"));
+      }, 160);
+    }
+
+    function cycleFeaturedWallpapers() {
+      const cards = featuredRow.querySelectorAll(".featured-card");
+      cards.forEach(card => {
+        const state = featuredSlideshowState.get(card);
+        if (!state || !state.wallpapers || state.wallpapers.length < 2) return;
+
+        const nextIndex = (state.index + 1) % state.wallpapers.length;
+        const nextUrl = state.wallpapers[nextIndex];
+        const nextLayerIdx = state.activeLayer === 0 ? 1 : 0;
+        const incoming = state.layers[nextLayerIdx];
+        const outgoing = state.layers[state.activeLayer];
+
+        const preloader = new Image();
+        preloader.onload = () => {
+          incoming.src = nextUrl;
+          incoming.classList.remove("is-active");
+          void incoming.offsetWidth;
+          incoming.classList.add("is-active");
+          outgoing.classList.remove("is-active");
+          state.index = nextIndex;
+          state.activeLayer = nextLayerIdx;
+        };
+        preloader.onerror = () => {
+          state.index = nextIndex;
+        };
+        preloader.src = nextUrl;
+      });
+    }
+
+    function renderHome() {
+      jumpRow.innerHTML = "";
+      featuredRow.innerHTML = "";
+      hoveredHomeGame = null;
+
+      const firstFour = JOGOS.slice(0, 4);
+      for (let i = 0; i < 4; i++) {
+        const game = firstFour[i];
+        const slot = document.createElement("div");
+        slot.className = "jump-slot";
+
+        const tile = document.createElement("div");
+        tile.className = "jump-tile selectable";
+
+        const belowLabel = document.createElement("span");
+        belowLabel.className = "jump-below-label";
+
+        if (game) {
+          tile.appendChild(createCoverElement(game, "tile-cover"));
+          const shade = document.createElement("div");
+          shade.className = "tile-shade";
+          tile.appendChild(shade);
+          belowLabel.textContent = game.nome;
+          tile.addEventListener("mouseenter", () => {
+            hoveredHomeGame = game;
+            updateAchievementsBar();
+          });
+          tile.addEventListener("mouseleave", () => {
+            if (hoveredHomeGame === game) {
+              hoveredHomeGame = null;
+              updateAchievementsBar();
+            }
+          });
+          tile.addEventListener("click", () => {
+            triggerTap(tile);
+            openGame(game);
+          });
+        } else {
+          belowLabel.textContent = `Slot ${i + 1}`;
+        }
+
+        slot.appendChild(tile);
+        slot.appendChild(belowLabel);
+        jumpRow.appendChild(slot);
+      }
+
+      const mosaicSlot = document.createElement("div");
+      mosaicSlot.className = "jump-slot";
+
+      const mosaicTile = document.createElement("div");
+      mosaicTile.className = "jump-tile mosaic-tile selectable";
+      mosaicTile.title = "Game Library";
+
+      for (let c = 0; c < 4; c++) {
+        const cell = document.createElement("div");
+        cell.className = "mosaic-cell";
+        mosaicTile.appendChild(cell);
+      }
+
+      renderMosaicCells(mosaicTile);
+
+      mosaicTile.addEventListener("click", () => {
+        triggerTap(mosaicTile);
+        showLibraryView("");
+      });
+
+      const mosaicLabel = document.createElement("span");
+      mosaicLabel.className = "jump-below-label";
+      mosaicLabel.textContent = "Game Library";
+
+      mosaicSlot.appendChild(mosaicTile);
+      mosaicSlot.appendChild(mosaicLabel);
+      jumpRow.appendChild(mosaicSlot);
+
+      DESTAQUES.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "featured-card selectable";
+
+        if (item.wallpapers && item.wallpapers.length) {
+          const layerA = document.createElement("img");
+          layerA.className = "feat-wallpaper-layer is-active";
+          layerA.src = item.wallpapers[0];
+          layerA.alt = item.nome;
+
+          const layerB = document.createElement("img");
+          layerB.className = "feat-wallpaper-layer";
+          layerB.src = item.wallpapers[1 % item.wallpapers.length];
+          layerB.alt = item.nome;
+
+          card.appendChild(layerA);
+          card.appendChild(layerB);
+
+          featuredSlideshowState.set(card, {
+            wallpapers: item.wallpapers,
+            layers: [layerA, layerB],
+            index: 0,
+            activeLayer: 0
+          });
+        } else {
+          const img = document.createElement("img");
+          img.className = "feat-cover";
+          img.src = item.capa;
+          img.alt = item.nome;
+          card.appendChild(img);
+        }
+
+        const shade = document.createElement("div");
+        shade.className = "feat-shade";
+
+        const text = document.createElement("div");
+        text.className = "featured-text";
+        text.innerHTML = `<strong>${item.nome}</strong><span>Cloud Gaming</span>`;
+
+        card.appendChild(shade);
+        card.appendChild(text);
+
+        card.addEventListener("click", () => {
+          triggerTap(card);
+          openGame(item);
+        });
+
+        featuredRow.appendChild(card);
+      });
+
+      updateFocus();
+    }
+
+    function renderLibrary(query = "") {
+      libraryGrid.innerHTML = "";
+      const q = (query || "").trim().toLowerCase();
+      const filtered = q
+        ? JOGOS_LIB.filter(g => (g.nome || "").toLowerCase().includes(q))
+        : JOGOS_LIB;
+
+      libraryCount.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "itens"}`;
+      emptyLibrary.classList.toggle("hidden", filtered.length > 0);
+
+      filtered.forEach(game => {
+        const card = document.createElement("div");
+        card.className = "lib-card selectable";
+
+        card.appendChild(createCoverElement(game, "tile-cover"));
+
+        const shade = document.createElement("div");
+        shade.className = "tile-shade";
+
+        const cap = document.createElement("span");
+        cap.className = "tile-caption";
+        cap.textContent = game.nome;
+
+        card.appendChild(shade);
+        card.appendChild(cap);
+
+        card.addEventListener("click", () => {
+          triggerTap(card);
+          openGame(game);
+        });
+
+        libraryGrid.appendChild(card);
+      });
+
+      focusIndex = 0;
+      updateFocus();
+    }
+
+    function showHomeView() {
+      currentView = "home";
+      homeView.classList.remove("hidden");
+      libraryView.classList.add("hidden");
+      searchInput.classList.add("hidden");
+      railHome.classList.add("is-active");
+      rotacionarQuintaCapa();
+      focusIndex = 3;
+      updateFocus();
+    }
+
+    function showLibraryView(initialQuery = "") {
+      currentView = "library";
+      homeView.classList.add("hidden");
+      libraryView.classList.remove("hidden");
+      railHome.classList.remove("is-active");
+      if (typeof initialQuery === "string") {
+        searchInput.value = initialQuery;
+      }
+      renderLibrary(searchInput.value);
+    }
+
+    function toggleSearch() {
+      const opening = searchInput.classList.contains("hidden");
+      if (currentView !== "library") {
+        showLibraryView("");
+      }
+      if (opening) {
+        searchInput.classList.remove("hidden");
+        searchInput.focus();
       } else {
-        renderLibrary();
+        searchInput.classList.add("hidden");
+        searchInput.value = "";
+        renderLibrary("");
       }
     }
 
@@ -1192,487 +1761,348 @@
       romHostInput.value = getRomSourceUrl();
       coverFolderInput.value = getCoverFolder();
       configModal.classList.remove("hidden");
-      railHome.classList.remove("is-active");
-      railConfig.classList.add("is-active");
-      setTimeout(() => romHostInput.focus(), 20);
+      romHostInput.focus();
     }
 
     function closeConfigModal() {
       configModal.classList.add("hidden");
-      railConfig.classList.remove("is-active");
+      updateFocus();
+    }
+
+    function triggerTap(el) {
+      if (!el) return;
+      el.classList.remove("is-tapped");
+      void el.offsetWidth;
+      el.classList.add("is-tapped");
+      setTimeout(() => el.classList.remove("is-tapped"), 240);
+    }
+
+    function getSelectableItems() {
+      if (isConfigOpen()) return [];
+      const container = currentView === "library" ? libraryView : homeView;
+      const topSelectables = Array.from(document.querySelectorAll(".top-bar .selectable:not(.hidden)"));
+      const railSelectables = Array.from(document.querySelectorAll(".side-rail .selectable"));
+      const viewSelectables = Array.from(container.querySelectorAll(".selectable"));
+      return [...railSelectables, ...topSelectables, ...viewSelectables];
+    }
+
+    function getGridColumns(gridEl) {
+      if (!gridEl) return 5;
+      const cols = getComputedStyle(gridEl).gridTemplateColumns.split(" ").filter(Boolean).length;
+      return cols > 0 ? cols : 5;
+    }
+
+    function updateFocus() {
+      const all = document.querySelectorAll(".selectable");
+      all.forEach(el => el.classList.remove("is-focused"));
+      if (isConfigOpen()) {
+        updateAchievementsBar();
+        return;
+      }
+
+      const items = getSelectableItems();
+      if (!items.length) {
+        updateAchievementsBar();
+        return;
+      }
+      focusIndex = Math.max(0, Math.min(focusIndex, items.length - 1));
+      const target = items[focusIndex];
+      target.classList.add("is-focused");
+      target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+      updateAchievementsBar();
+    }
+
+    function navigateDirection(dir) {
+      if (isConfigOpen()) return;
+      const items = getSelectableItems();
+      if (!items.length) return;
+
+      const currentEl = items[focusIndex];
+
+      if (currentView === "library") {
+        const gridCards = Array.from(libraryGrid.querySelectorAll(".lib-card.selectable"));
+        const cardIdx = gridCards.indexOf(currentEl);
+        const cols = getGridColumns(libraryGrid);
+
+        if (cardIdx !== -1) {
+          if (dir === "right") {
+            const nextIdx = cardIdx + 1;
+            if (nextIdx < gridCards.length) {
+              focusIndex = items.indexOf(gridCards[nextIdx]);
+              updateFocus();
+              return;
+            }
+          } else if (dir === "left") {
+            const prevIdx = cardIdx - 1;
+            if (prevIdx >= 0) {
+              focusIndex = items.indexOf(gridCards[prevIdx]);
+              updateFocus();
+              return;
+            }
+          } else if (dir === "down") {
+            const downIdx = cardIdx + cols;
+            if (downIdx < gridCards.length) {
+              focusIndex = items.indexOf(gridCards[downIdx]);
+              updateFocus();
+              return;
+            }
+          } else if (dir === "up") {
+            const upIdx = cardIdx - cols;
+            if (upIdx >= 0) {
+              focusIndex = items.indexOf(gridCards[upIdx]);
+              updateFocus();
+              return;
+            }
+            const topItems = Array.from(document.querySelectorAll(".top-bar .selectable:not(.hidden)"));
+            if (topItems.length) {
+              focusIndex = items.indexOf(topItems[0]);
+              updateFocus();
+              return;
+            }
+          }
+        }
+      }
+
       if (currentView === "home") {
-        railHome.classList.add("is-active");
+        const jumpTiles = Array.from(jumpRow.querySelectorAll(".jump-tile.selectable"));
+        const featCards = Array.from(featuredRow.querySelectorAll(".featured-card.selectable"));
+        const jumpIdx = jumpTiles.indexOf(currentEl);
+        const featIdx = featCards.indexOf(currentEl);
+
+        if (jumpIdx !== -1) {
+          if (dir === "right") {
+            const nextJump = jumpTiles[(jumpIdx + 1) % jumpTiles.length];
+            focusIndex = items.indexOf(nextJump);
+            updateFocus();
+            return;
+          }
+          if (dir === "left") {
+            const prevJump = jumpTiles[(jumpIdx - 1 + jumpTiles.length) % jumpTiles.length];
+            focusIndex = items.indexOf(prevJump);
+            updateFocus();
+            return;
+          }
+          if (dir === "down" && featCards.length) {
+            const targetFeat = featCards[Math.min(jumpIdx, featCards.length - 1)];
+            focusIndex = items.indexOf(targetFeat);
+            updateFocus();
+            return;
+          }
+          if (dir === "up") {
+            const topItems = Array.from(document.querySelectorAll(".top-bar .selectable:not(.hidden)"));
+            if (topItems.length) {
+              focusIndex = items.indexOf(topItems[0]);
+              updateFocus();
+              return;
+            }
+          }
+        }
+
+        if (featIdx !== -1) {
+          if (dir === "right" && featIdx + 1 < featCards.length) {
+            focusIndex = items.indexOf(featCards[featIdx + 1]);
+            updateFocus();
+            return;
+          }
+          if (dir === "left" && featIdx - 1 >= 0) {
+            focusIndex = items.indexOf(featCards[featIdx - 1]);
+            updateFocus();
+            return;
+          }
+          if (dir === "up" && jumpTiles.length) {
+            const targetJump = jumpTiles[Math.min(featIdx * 2, jumpTiles.length - 1)];
+            focusIndex = items.indexOf(targetJump);
+            updateFocus();
+            return;
+          }
+        }
+      }
+
+      const delta = (dir === "right" || dir === "down") ? 1 : -1;
+      focusIndex = (focusIndex + delta + items.length) % items.length;
+      updateFocus();
+    }
+
+    function activateFocused() {
+      if (isConfigOpen()) return;
+      const items = getSelectableItems();
+      const target = items[focusIndex];
+      if (target) {
+        triggerTap(target);
+        target.click();
       }
     }
 
+    railHome.addEventListener("click", showHomeView);
+    btnBack.addEventListener("click", () => {
+      if (isConfigOpen()) {
+        closeConfigModal();
+      } else if (currentView === "library") {
+        showHomeView();
+      }
+    });
+    btnSearch.addEventListener("click", toggleSearch);
+    searchInput.addEventListener("input", () => renderLibrary(searchInput.value));
+
     railConfig.addEventListener("click", openConfigModal);
     btnCancelConfig.addEventListener("click", closeConfigModal);
-    configModal.addEventListener("click", (e) => {
+    configModal.addEventListener("click", e => {
       if (e.target === configModal) closeConfigModal();
     });
     btnSaveConfig.addEventListener("click", () => {
       setRomSourceUrl(romHostInput.value);
       setCoverFolder(coverFolderInput.value);
       closeConfigModal();
-      carregarRomsDaPasta();
+      carregarJogosDoGitHub();
     });
 
-    function isWebUrl(url) {
-      return /^https?:\/\//i.test(url.trim());
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function openEmulatorTab({ title, system = "gba", romUrl = "" }) {
-      const sys = system === "psx" ? "psx" : "gba";
-      const core = sys === "psx" ? "pcsx_rearmed" : "mgba";
-      const rawUrl = toRawGitHubUrl(romUrl);
-      const safeTitle = escapeHtml(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
-      const jsTitle = JSON.stringify(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
-      const jsUrl = JSON.stringify(rawUrl || "");
-
-      const win = window.open("", "_blank");
-      if (win && win.document) {
-        win.document.open();
-        win.document.write(`<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${safeTitle} — EmulatorJS</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #05070b;
-      overflow: hidden;
-      font-family: "Segoe UI", system-ui, sans-serif;
-    }
-    #game {
-      width: 100vw;
-      height: 100vh;
-    }
-  </style>
-</head>
-<body>
-  <div id="game"></div>
-  <script>
-    const romSource = ${jsUrl};
-    window.EJS_player = "#game";
-    window.EJS_core = "${core}";
-    window.EJS_gameName = ${jsTitle};
-    window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-    window.EJS_startOnLoaded = true;
-    window.EJS_language = "pt-BR";
-    if (romSource) {
-      window.EJS_gameUrl = romSource;
-    }
-    window.addEventListener("load", () => {
-      setTimeout(() => {
-        const c = document.querySelector("canvas");
-        if (c && typeof c.focus === "function") c.focus();
-      }, 600);
-    });
-  <\/script>
-  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
-</body>
-</html>`);
-        win.document.close();
-        win.focus();
-      } else if (rawUrl && isWebUrl(rawUrl)) {
-        window.open(rawUrl, "_blank", "noopener,noreferrer");
-      }
-    }
-
-    function handleGameAction(item) {
-      const url = (item.link || "").trim();
-      if (item.sistema === "psx" || item.sistema === "gba") {
-        openEmulatorTab({
-          title: item.nome,
-          system: item.sistema,
-          romUrl: url
-        });
+    document.addEventListener("keydown", e => {
+      if (isConfigOpen()) {
+        if (e.key === "Escape") closeConfigModal();
         return;
       }
-      if (url && isWebUrl(url)) {
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
-    }
 
-    function pickRandomGames(source, count) {
-      if (!source.length) return [];
-      const pool = [...source];
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-      const picked = [];
-      for (let i = 0; i < count; i++) {
-        picked.push(pool[i % pool.length]);
-      }
-      return picked;
-    }
-
-    function setView(viewName) {
-      currentView = viewName;
-      if (viewName === "home") {
-        homeView.classList.remove("hidden");
-        libraryView.classList.add("hidden");
-        searchInput.classList.add("hidden");
-        searchInput.value = "";
-        railHome.classList.add("is-active");
-        renderCards();
-        applyFocus(3, false);
-      } else {
-        homeView.classList.add("hidden");
-        libraryView.classList.remove("hidden");
-        railHome.classList.remove("is-active");
-        renderLibrary();
-        applyFocus(2, false);
-      }
-    }
-
-    function renderArtMarkup(jogo, cls = "tile-cover") {
-      if (jogo.capa) {
-        return `<img class="${cls}" src="${jogo.capa}" alt="${jogo.nome}" loading="lazy" onerror="this.remove()" />`;
-      }
-      const isPsx = jogo.sistema === "psx";
-      const sysLabel = isPsx ? "PS1" : "GBA";
-      return `
-        <div class="tile-auto-art ${isPsx ? "is-psx" : ""}">
-          <span class="tile-sys-tag">${sysLabel}</span>
-          <span class="tile-auto-title">${jogo.nome}</span>
-        </div>
-      `;
-    }
-
-    function renderCards() {
-      jumpRow.innerHTML = "";
-      featuredRow.innerHTML = "";
-
-      const jogosIndividuais = JOGOS.slice(2);
-      const listaTopo = jogosIndividuais.length > 0 ? jogosIndividuais : [{ nome: "Carregando ROMs...", capa: "", sistema: "gba", link: "" }];
-      const aleatorios4 = pickRandomGames(listaTopo, 4);
-
-      for (let i = 0; i < 4; i++) {
-        const jogo = aleatorios4[i] || { nome: `Jogo ${i + 1}`, capa: "", sistema: "gba", link: "" };
-
-        const tile = document.createElement("div");
-        tile.className = "jump-tile selectable";
-        tile.dataset.id = `rec-${i + 1}`;
-        tile.innerHTML = `
-          ${renderArtMarkup(jogo, "tile-cover")}
-          <div class="tile-shade"></div>
-          <span class="tile-caption">${jogo.nome}</span>
-        `;
-        tile.addEventListener("click", () => handleGameAction(jogo));
-        jumpRow.appendChild(tile);
-      }
-
-      const mosaic = document.createElement("div");
-      mosaic.className = "jump-tile mosaic-tile selectable";
-      mosaic.dataset.id = "library-all";
-      mosaic.title = "Abrir Game Library";
-      for (let i = 0; i < 4; i++) {
-        const item = listaTopo[i];
-        mosaic.innerHTML += `
-          <div class="mosaic-cell">
-            ${item && item.capa ? `<img src="${item.capa}" alt="" loading="lazy" onerror="this.remove()" />` : `<span class="mosaic-mini-label">${item ? item.nome : ""}</span>`}
-          </div>
-        `;
-      }
-      mosaic.addEventListener("click", () => setView("library"));
-      jumpRow.appendChild(mosaic);
-
-      const destaques = [
-        JOGOS[0] || { nome: "Destaque 1", capa: "", link: "" },
-        JOGOS[1] || { nome: "Destaque 2", capa: "", link: "" }
-      ];
-
-      destaques.forEach((item, i) => {
-        const card = document.createElement("div");
-        card.className = "featured-card selectable";
-        card.dataset.id = `feat-${i + 1}`;
-        card.innerHTML = `
-          ${item.capa ? `<img class="feat-cover" src="${item.capa}" alt="${item.nome}" />` : ""}
-          <div class="feat-shade"></div>
-          <div class="featured-text">
-            <strong>${item.nome}</strong>
-            <span>Abrir catálogo na nuvem</span>
-          </div>
-        `;
-        card.addEventListener("click", () => handleGameAction(item));
-        featuredRow.appendChild(card);
-      });
-
-      bindSelectableEvents();
-    }
-
-    function renderLibrary() {
-      const term = searchInput.value.trim().toLowerCase();
-      libraryGrid.innerHTML = "";
-
-      const somenteJogos = JOGOS.slice(2);
-      const filtrados = somenteJogos.filter(j => j.nome.toLowerCase().includes(term));
-
-      document.getElementById("libraryCount").textContent = `${filtrados.length} ${filtrados.length === 1 ? "jogo" : "jogos"}`;
-      document.getElementById("emptyLibrary").classList.toggle("hidden", filtrados.length > 0);
-
-      filtrados.forEach((jogo, idx) => {
-        const card = document.createElement("div");
-        card.className = "lib-card selectable";
-        card.dataset.id = `lib-${idx}`;
-        card.innerHTML = `
-          ${renderArtMarkup(jogo, "tile-cover")}
-          <div class="tile-shade"></div>
-          <span class="tile-caption">${jogo.nome}</span>
-        `;
-        card.addEventListener("click", () => handleGameAction(jogo));
-        libraryGrid.appendChild(card);
-      });
-
-      bindSelectableEvents();
-    }
-
-    const items = () => Array.from(document.querySelectorAll(".selectable")).filter(el => {
-      if (el.closest(".hidden")) return false;
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0;
-    });
-
-    let audioCtx = null;
-    function playMoveSound() {
-      try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          audioCtx = new Ctx();
+      if (document.activeElement === searchInput) {
+        if (e.key === "Escape") {
+          searchInput.blur();
+          toggleSearch();
+        } else if (e.key === "Enter") {
+          searchInput.blur();
+          focusIndex = 0;
+          updateFocus();
         }
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(480, now);
-        osc.frequency.exponentialRampToValueAtTime(660, now + 0.04);
-
-        gain.gain.setValueAtTime(0.0005, now);
-        gain.gain.linearRampToValueAtTime(0.035, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0003, now + 0.05);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(now);
-        osc.stop(now + 0.055);
-      } catch (_) {}
-    }
-
-    function applyFocus(nextIndex, withSound = false) {
-      if (isConfigOpen()) return;
-      const list = items();
-      if (!list.length) return;
-      const prevIndex = focusIndex;
-      focusIndex = ((nextIndex % list.length) + list.length) % list.length;
-      list.forEach(el => el.classList.remove("is-focused"));
-      const current = list[focusIndex];
-      current.classList.add("is-focused");
-      current.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      if (withSound && prevIndex !== focusIndex) {
-        playMoveSound();
+        return;
       }
-    }
 
-    function bindSelectableEvents() {
-      const currentList = items();
-      currentList.forEach((el, idx) => {
-        el.onmouseenter = () => {
-          if (isConfigOpen()) return;
-          focusIndex = idx;
-          items().forEach(item => item.classList.remove("is-focused"));
-          el.classList.add("is-focused");
-        };
-        const prevClick = el.onclick;
-        el.onclick = (e) => {
-          el.classList.remove("is-tapped");
-          void el.offsetWidth;
-          el.classList.add("is-tapped");
-          if (prevClick) prevClick(e);
-        };
-      });
-    }
-
-    railHome.addEventListener("click", () => setView("home"));
-    document.getElementById("btnBack").addEventListener("click", () => {
-      if (currentView === "library") setView("home");
-    });
-    document.getElementById("btnSearch").addEventListener("click", () => {
-      if (currentView !== "library") setView("library");
-      searchInput.classList.remove("hidden");
-      searchInput.focus();
-    });
-    searchInput.addEventListener("input", () => {
-      if (currentView === "library") renderLibrary();
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        navigateDirection("right");
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        navigateDirection("left");
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        navigateDirection("down");
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        navigateDirection("up");
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        activateFocused();
+      } else if (e.key.toLowerCase() === "b" || e.key === "Escape") {
+        if (currentView === "library") {
+          e.preventDefault();
+          showHomeView();
+        }
+      } else if (e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        toggleSearch();
+      }
     });
 
+    const clockEl = document.getElementById("clock");
     function updateClock() {
-      const d = new Date();
-      document.getElementById("clock").textContent = d.toLocaleTimeString("en-US", {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString("en-US", {
         hour: "numeric",
-        minute: "2-digit"
+        minute: "2-digit",
+        hour12: true
       });
     }
     updateClock();
     setInterval(updateClock, 15000);
 
-    function updateNetStatus() {
-      const online = navigator.onLine;
-      const chip = document.getElementById("netStatus");
-      const label = document.getElementById("netLabel");
-      label.textContent = online ? "Online" : "Offline";
-      chip.style.opacity = online ? "1" : "0.65";
+    const netStatus = document.getElementById("netStatus");
+    function updateNet() {
+      netStatus.classList.toggle("is-offline", !navigator.onLine);
     }
-    updateNetStatus();
-    window.addEventListener("online", updateNetStatus);
-    window.addEventListener("offline", updateNetStatus);
+    updateNet();
+    window.addEventListener("online", updateNet);
+    window.addEventListener("offline", updateNet);
 
-    async function initBattery() {
-      if (!navigator.getBattery) return;
-      try {
-        const bat = await navigator.getBattery();
-        const renderBat = () => {
+    const batteryFill = document.getElementById("batteryFill");
+    if (navigator.getBattery) {
+      navigator.getBattery().then(bat => {
+        const refreshBat = () => {
           const pct = Math.round(bat.level * 100);
-          document.getElementById("batteryLabel").textContent = `${pct}%`;
-          const fill = document.getElementById("batteryFill");
-          const maxWidth = 14.5;
-          fill.setAttribute("width", Math.max(1.5, (pct / 100) * maxWidth));
-          fill.setAttribute("fill", bat.charging ? "#38bdf8" : pct <= 20 ? "#f87171" : "#4ade80");
+          const w = Math.max(1.5, (pct / 100) * 13.9);
+          batteryFill.setAttribute("width", w.toFixed(1));
+          batteryFill.setAttribute("fill", bat.charging ? "#4ade80" : (pct <= 20 ? "#f87171" : "#f8fafc"));
         };
-        renderBat();
-        bat.addEventListener("levelchange", renderBat);
-        bat.addEventListener("chargingchange", renderBat);
+        refreshBat();
+        bat.addEventListener("levelchange", refreshBat);
+        bat.addEventListener("chargingchange", refreshBat);
+      }).catch(() => {});
+    }
+
+    const controllerStatus = document.getElementById("controllerStatus");
+    let prevButtons = [];
+    let wasControllerConnected = false;
+    let audioCtx = null;
+
+    function playConnectBeep() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.14);
       } catch (_) {}
     }
-    initBattery();
 
-    function setControllerConnected(connected) {
-      const chip = document.getElementById("controllerStatus");
-      const label = document.getElementById("controllerLabel");
-      chip.classList.toggle("is-connected", connected);
-      label.textContent = connected ? "Controle conectado" : "Sem controle";
-    }
-
-    window.addEventListener("gamepadconnected", () => setControllerConnected(true));
-    window.addEventListener("gamepaddisconnected", () => {
-      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-      setControllerConnected(pads.length > 0);
-    });
-
-    window.addEventListener("keydown", (e) => {
+    function pollGamepad() {
       if (isConfigOpen()) {
-        if (e.key === "Escape") {
-          e.preventDefault();
-          closeConfigModal();
-        } else if (e.key === "Enter" && (document.activeElement === romHostInput || document.activeElement === coverFolderInput)) {
-          e.preventDefault();
-          btnSaveConfig.click();
+        requestAnimationFrame(pollGamepad);
+        return;
+      }
+
+      const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const gp = Array.from(gamepads).find(Boolean);
+
+      if (gp) {
+        if (!wasControllerConnected) {
+          wasControllerConnected = true;
+          playConnectBeep();
         }
-        return;
-      }
-      if (document.activeElement === searchInput) {
-        if (e.key === "Escape" || e.key === "Enter") searchInput.blur();
-        return;
-      }
-      if (e.key === "Home") {
-        e.preventDefault();
-        setView("home");
-        return;
-      }
-      if (e.key === "ArrowRight") { e.preventDefault(); applyFocus(focusIndex + 1, true); }
-      if (e.key === "ArrowLeft")  { e.preventDefault(); applyFocus(focusIndex - 1, true); }
-      if (e.key === "ArrowDown")  { e.preventDefault(); applyFocus(focusIndex + 2, true); }
-      if (e.key === "ArrowUp")    { e.preventDefault(); applyFocus(focusIndex - 2, true); }
-      if (e.key === "Enter")      { items()[focusIndex]?.click(); }
-      if ((e.key === "Escape" || e.key === "Backspace") && currentView === "library") {
-        setView("home");
-      }
-    }, true);
+        controllerStatus.classList.add("is-connected");
 
-    // ===== CONTROLE (GAMEPAD) =====
-    let lastPadMove = 0;
-    let prevBtns = {};
-    let padWasConnected = null;
+        const pressed = gp.buttons.map(b => Boolean(b && b.pressed));
+        const justPressed = idx => pressed[idx] && !prevButtons[idx];
 
-    function getActivePad() {
-      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
-      return pads.find(p => p && p.connected) || null;
-    }
+        if (justPressed(14)) navigateDirection("left");
+        if (justPressed(15)) navigateDirection("right");
+        if (justPressed(12)) navigateDirection("up");
+        if (justPressed(13)) navigateDirection("down");
+        if (justPressed(0)) activateFocused();
+        if (justPressed(1) && currentView === "library") showHomeView();
+        if (justPressed(3)) toggleSearch();
 
-    function near(a, b) { return Math.abs(a - b) < 0.1; }
-
-    function pollController() {
-      requestAnimationFrame(pollController);
-
-      // só pausa se a aba estiver escondida (ex.: jogo aberto em outra aba)
-      if (document.visibilityState === "hidden") return;
-
-      const pad = getActivePad();
-      const connected = !!pad;
-      if (connected !== padWasConnected) {
-        padWasConnected = connected;
-        setControllerConnected(connected);
-      }
-      if (!pad) return;
-
-      const now = performance.now();
-      const axX = pad.axes[0] || 0;
-      const axY = pad.axes[1] || 0;
-
-      // direcional (hat) em controles fora do padrão Xbox (ex.: DInput)
-      let hatUp = false, hatDown = false, hatLeft = false, hatRight = false;
-      const hat = pad.axes[9];
-      if (pad.mapping !== "standard" && typeof hat === "number" && hat <= 1.01) {
-        hatUp = near(hat, -1) || near(hat, -0.714) || near(hat, 1);
-        hatRight = near(hat, -0.714) || near(hat, -0.428) || near(hat, -0.142);
-        hatDown = near(hat, -0.142) || near(hat, 0.142) || near(hat, 0.428);
-        hatLeft = near(hat, 0.428) || near(hat, 0.714) || near(hat, 1);
-      }
-
-      const aPressed = !!pad.buttons[0]?.pressed;
-      const bPressed = !!pad.buttons[1]?.pressed;
-      const yPressed = !!pad.buttons[3]?.pressed;
-
-      if (isConfigOpen()) {
-        if (bPressed && !prevBtns[1]) closeConfigModal();
+        prevButtons = pressed;
       } else {
-        if (now - lastPadMove > 170) {
-          if (pad.buttons[15]?.pressed || axX > 0.55 || hatRight) { applyFocus(focusIndex + 1, true); lastPadMove = now; }
-          else if (pad.buttons[14]?.pressed || axX < -0.55 || hatLeft) { applyFocus(focusIndex - 1, true); lastPadMove = now; }
-          else if (pad.buttons[13]?.pressed || axY > 0.55 || hatDown) { applyFocus(focusIndex + 2, true); lastPadMove = now; }
-          else if (pad.buttons[12]?.pressed || axY < -0.55 || hatUp) { applyFocus(focusIndex - 2, true); lastPadMove = now; }
-        }
-        if (aPressed && !prevBtns[0]) items()[focusIndex]?.click();
-        if (bPressed && !prevBtns[1] && currentView === "library") setView("home");
-        if (yPressed && !prevBtns[3]) document.getElementById("btnSearch").click();
+        wasControllerConnected = false;
+        controllerStatus.classList.remove("is-connected");
+        prevButtons = [];
       }
-      prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
-    }
 
-    renderCards();
-    applyFocus(focusIndex, false);
-    carregarRomsDaPasta();
-    requestAnimationFrame(pollController);
+      requestAnimationFrame(pollGamepad);
+    }
+    requestAnimationFrame(pollGamepad);
+
+    setInterval(cycleFeaturedWallpapers, 4500);
+
+    renderHome();
+    carregarJogosDoGitHub();
   </script>
 </body>
 </html>
