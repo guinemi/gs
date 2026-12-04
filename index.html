@@ -439,6 +439,7 @@
 
     .featured-card {
       height: 100%;
+      min-height: 76px;
       border-radius: 14px;
       background: var(--bg-tile);
       backdrop-filter: blur(8px);
@@ -487,6 +488,86 @@
       font-size: 12px;
       color: var(--text-secondary);
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    @media (max-width: 960px) {
+      .top-bar {
+        min-height: 42px;
+        padding: 6px 18px 2px 12px;
+      }
+
+      .status-chip {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+
+      .clock {
+        font-size: 13px;
+      }
+
+      .content-area {
+        padding: 4px 20px 42px 14px;
+      }
+
+      .section {
+        margin-bottom: 8px;
+      }
+
+      .section-title {
+        font-size: 13.5px;
+        margin-bottom: 5px;
+      }
+
+      .jump-row {
+        gap: 8px;
+        padding-right: 4px;
+      }
+
+      .jump-tile {
+        max-height: 112px;
+        aspect-ratio: auto;
+        height: 100%;
+        transform: scale(0.94);
+      }
+
+      .selectable:hover,
+      .selectable.is-focused {
+        transform: translateY(-2px) scale(0.98);
+      }
+
+      .featured-row {
+        gap: 14px;
+      }
+
+      .featured-card {
+        min-height: 92px;
+        border-radius: 14px;
+        padding: 12px 14px;
+      }
+
+      .featured-text strong {
+        font-size: 13.5px;
+      }
+
+      .featured-text span {
+        font-size: 11px;
+      }
+
+      .bottom-shortcuts {
+        bottom: 6px;
+        right: 18px;
+        font-size: 11px;
+      }
+    }
+
+    @media (max-height: 460px) {
+      .jump-tile {
+        max-height: 96px;
+      }
+
+      .featured-card {
+        min-height: 98px;
+      }
     }
 
     .library-head {
@@ -829,7 +910,7 @@
     const DESTAQUES = [
       {
         nome: "XBOX GAME STORE",
-        capa: "https://www.adrenaline.com.br/wp-content/uploads/2020/06/xbox_store_logo.jpg",
+        capa: "https://img.odcdn.com.br/wp-content/uploads/2026/11/XBOX-XBPX-1-1920x1080.jpg",
         link: "https://play.xbox.com/gallery/games"
       },
       {
@@ -1237,7 +1318,6 @@
       const safeTitle = escapeHtml(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
       const jsTitle = JSON.stringify(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
       const jsUrl = JSON.stringify(rawUrl || "");
-      const homeUrl = JSON.stringify(location.href);
 
       const win = window.open("", "_blank");
       if (win && win.document) {
@@ -1255,62 +1335,6 @@
       height: 100%;
       background: #05070b;
       overflow: hidden;
-      font-family: "Segoe UI", system-ui, sans-serif;
-    }
-    .exit-bar {
-      position: fixed;
-      top: 10px;
-      right: 12px;
-      z-index: 99999;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      opacity: 0.78;
-      transition: opacity 0.16s ease;
-    }
-    .exit-bar:hover {
-      opacity: 1;
-    }
-    .exit-btn {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(15, 19, 27, 0.86);
-      color: #f8fafc;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-    }
-    .exit-btn:hover {
-      border-color: #ffffff;
-      background: rgba(30, 38, 54, 0.96);
-    }
-    .exit-btn.danger {
-      border-color: rgba(248, 113, 113, 0.6);
-      background: rgba(127, 29, 29, 0.82);
-      color: #fecaca;
-    }
-    .exit-btn.danger:hover {
-      border-color: #f87171;
-      background: rgba(153, 27, 27, 0.96);
-    }
-    .exit-hint {
-      position: fixed;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 99999;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(15, 19, 27, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #f8fafc;
-      font-size: 12px;
-      display: none;
-    }
-    .exit-hint.show {
-      display: block;
     }
     #game {
       width: 100vw;
@@ -1319,15 +1343,9 @@
   </style>
 </head>
 <body>
-  <div class="exit-bar">
-    <button id="btnVoltarHome" class="exit-btn" type="button">Voltar ao Home</button>
-    <button id="btnFecharJogo" class="exit-btn danger" type="button">Fechar jogo</button>
-  </div>
-  <div id="exitHint" class="exit-hint">Jogo encerrado. Se a aba não fechar sozinha, use Ctrl+W para voltar ao Home.</div>
   <div id="game"></div>
   <script>
     const romSource = ${jsUrl};
-    const homeTarget = ${homeUrl};
     window.EJS_player = "#game";
     window.EJS_core = "${core}";
     window.EJS_gameName = ${jsTitle};
@@ -1338,7 +1356,7 @@
       window.EJS_gameUrl = romSource;
     }
 
-    function stopEmulatorAndAudio() {
+    function pauseEmulatorMedia() {
       try {
         if (window.EJS_emulator && typeof window.EJS_emulator.pause === "function") {
           window.EJS_emulator.pause();
@@ -1349,57 +1367,20 @@
           try {
             m.pause();
             m.muted = true;
-            m.srcObject = null;
-            m.removeAttribute("src");
-            m.load();
           } catch (_) {}
         });
       } catch (_) {}
-      const mount = document.getElementById("game");
-      if (mount) mount.innerHTML = "";
     }
 
-    function returnToHomeAndClose() {
-      stopEmulatorAndAudio();
-      try {
-        if (window.opener && !window.opener.closed) {
-          window.opener.focus();
-          if (typeof window.opener.setView === "function") {
-            window.opener.setView("home");
-          }
-        }
-      } catch (_) {}
-
-      try {
-        window.close();
-      } catch (_) {}
-
-      setTimeout(() => {
-        if (!window.closed) {
-          const hint = document.getElementById("exitHint");
-          if (hint) hint.classList.add("show");
-          try {
-            if (window.opener && !window.opener.closed) {
-              window.opener.focus();
-            } else if (homeTarget && /^https?:/i.test(homeTarget)) {
-              location.replace(homeTarget);
-            }
-          } catch (_) {}
-        }
-      }, 140);
-    }
-
-    document.getElementById("btnVoltarHome").addEventListener("click", returnToHomeAndClose);
-    document.getElementById("btnFecharJogo").addEventListener("click", returnToHomeAndClose);
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" || e.key === "Home") {
-        e.preventDefault();
-        returnToHomeAndClose();
-        return;
+    window.addEventListener("pagehide", pauseEmulatorMedia);
+    window.addEventListener("beforeunload", pauseEmulatorMedia);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        pauseEmulatorMedia();
+      } else {
+        wakeGamepadAndFocus();
       }
-      wakeGamepadAndFocus();
-    }, true);
+    });
 
     function wakeGamepadAndFocus() {
       try {
@@ -1415,6 +1396,7 @@
 
     window.addEventListener("gamepadconnected", wakeGamepadAndFocus);
     window.addEventListener("pointerdown", wakeGamepadAndFocus);
+    window.addEventListener("keydown", wakeGamepadAndFocus, true);
 
     const wakeInterval = setInterval(() => {
       wakeGamepadAndFocus();
