@@ -1905,7 +1905,7 @@
       updateAchievementsBar();
     }
 
-    function navigateDirection(dir) {
+    function navigateDirectionRaw(dir) {
       if (isConfigOpen()) return;
       const items = getSelectableItems();
       if (!items.length) return;
@@ -2014,6 +2014,44 @@
       const delta = (dir === "right" || dir === "down") ? 1 : -1;
       focusIndex = (focusIndex + delta + items.length) % items.length;
       updateFocus();
+    }
+
+    function playMoveSound() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.04);
+
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(0.035, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0003, now + 0.05);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.055);
+      } catch (_) {}
+    }
+
+    function navigateDirection(dir) {
+      if (isConfigOpen()) return;
+      const before = getSelectableItems()[focusIndex];
+      navigateDirectionRaw(dir);
+      const after = getSelectableItems()[focusIndex];
+      if (before !== after) playMoveSound();
     }
 
     function activateFocused() {
@@ -2154,41 +2192,71 @@
       } catch (_) {}
     }
 
+    function setControllerConnected(connected) {
+      if (connected && !wasControllerConnected) playConnectBeep();
+      wasControllerConnected = connected;
+      controllerStatus.classList.toggle("is-connected", connected);
+    }
+
+    function getActivePad() {
+      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
+      return pads.find(p => p && p.connected) || null;
+    }
+
+    function nearVal(a, b) { return Math.abs(a - b) < 0.1; }
+
+    window.addEventListener("gamepadconnected", () => setControllerConnected(true));
+    window.addEventListener("gamepaddisconnected", () => setControllerConnected(!!getActivePad()));
+
+    let lastPadMove = 0;
+
     function pollGamepad() {
+      requestAnimationFrame(pollGamepad);
+
+      if (document.visibilityState === "hidden") return;
+
+      const gp = getActivePad();
+      if (!gp) {
+        if (wasControllerConnected) setControllerConnected(false);
+        prevButtons = [];
+        return;
+      }
+      if (!wasControllerConnected) setControllerConnected(true);
+
+      const pressed = gp.buttons.map(b => Boolean(b && b.pressed));
+      const justPressed = idx => pressed[idx] && !prevButtons[idx];
+
       if (isConfigOpen()) {
-        requestAnimationFrame(pollGamepad);
+        if (justPressed(1)) closeConfigModal();
+        prevButtons = pressed;
         return;
       }
 
-      const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
-      const gp = Array.from(gamepads).find(Boolean);
+      const now = performance.now();
+      const axX = gp.axes[0] || 0;
+      const axY = gp.axes[1] || 0;
 
-      if (gp) {
-        if (!wasControllerConnected) {
-          wasControllerConnected = true;
-          playConnectBeep();
-        }
-        controllerStatus.classList.add("is-connected");
-
-        const pressed = gp.buttons.map(b => Boolean(b && b.pressed));
-        const justPressed = idx => pressed[idx] && !prevButtons[idx];
-
-        if (justPressed(14)) navigateDirection("left");
-        if (justPressed(15)) navigateDirection("right");
-        if (justPressed(12)) navigateDirection("up");
-        if (justPressed(13)) navigateDirection("down");
-        if (justPressed(0)) activateFocused();
-        if (justPressed(1) && currentView === "library") showHomeView();
-        if (justPressed(3)) toggleSearch();
-
-        prevButtons = pressed;
-      } else {
-        wasControllerConnected = false;
-        controllerStatus.classList.remove("is-connected");
-        prevButtons = [];
+      let hatUp = false, hatDown = false, hatLeft = false, hatRight = false;
+      const hat = gp.axes[9];
+      if (gp.mapping !== "standard" && typeof hat === "number" && hat <= 1.01) {
+        hatUp = nearVal(hat, -1) || nearVal(hat, -0.714) || nearVal(hat, 1);
+        hatRight = nearVal(hat, -0.714) || nearVal(hat, -0.428) || nearVal(hat, -0.142);
+        hatDown = nearVal(hat, -0.142) || nearVal(hat, 0.142) || nearVal(hat, 0.428);
+        hatLeft = nearVal(hat, 0.428) || nearVal(hat, 0.714) || nearVal(hat, 1);
       }
 
-      requestAnimationFrame(pollGamepad);
+      if (now - lastPadMove > 170) {
+        if (pressed[15] || axX > 0.55 || hatRight) { navigateDirection("right"); lastPadMove = now; }
+        else if (pressed[14] || axX < -0.55 || hatLeft) { navigateDirection("left"); lastPadMove = now; }
+        else if (pressed[13] || axY > 0.55 || hatDown) { navigateDirection("down"); lastPadMove = now; }
+        else if (pressed[12] || axY < -0.55 || hatUp) { navigateDirection("up"); lastPadMove = now; }
+      }
+
+      if (justPressed(0)) activateFocused();
+      if (justPressed(1) && currentView === "library") showHomeView();
+      if (justPressed(3)) toggleSearch();
+
+      prevButtons = pressed;
     }
     requestAnimationFrame(pollGamepad);
 
