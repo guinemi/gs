@@ -1034,6 +1034,7 @@
     let focusIndex = 3;
     let mosaicOffset = 0;
     let jumpGames = [];
+    let emulatorOverlay = null;
     let hoveredHomeGame = null;
     let activeLaunchedGame = null;
     let launchStartMs = null;
@@ -1466,10 +1467,7 @@
       const jsTitle = JSON.stringify(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
       const jsUrl = JSON.stringify(rawUrl || "");
 
-      const win = window.open("", "_blank");
-      if (win && win.document) {
-        win.document.open();
-        win.document.write(`<!DOCTYPE html>
+      const html = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -1512,11 +1510,42 @@
   <\/script>
   <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
 </body>
-</html>`);
-        win.document.close();
-        win.focus();
-      } else if (rawUrl && isWebUrl(rawUrl)) {
-        window.open(rawUrl, "_blank", "noopener,noreferrer");
+</html>`;
+
+      closeEmulatorOverlay(false);
+
+      const overlay = document.createElement("div");
+      overlay.style.cssText = "position:fixed;inset:0;z-index:100;background:#000;";
+
+      const frame = document.createElement("iframe");
+      frame.setAttribute("allow", "gamepad; autoplay; fullscreen");
+      frame.style.cssText = "width:100%;height:100%;border:0;display:block;background:#05070b;";
+      frame.srcdoc = html;
+      frame.addEventListener("load", () => {
+        try { frame.contentWindow.focus(); } catch (_) {}
+      });
+
+      const closeBtn = document.createElement("button");
+      closeBtn.textContent = "✕ Sair (Select + Start)";
+      closeBtn.style.cssText = "position:absolute;top:10px;right:10px;z-index:101;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,0.3);background:rgba(15,19,27,0.8);color:#fff;font:600 12px 'Segoe UI',sans-serif;cursor:pointer;opacity:0.75;";
+      closeBtn.addEventListener("click", () => closeEmulatorOverlay(true));
+
+      overlay.appendChild(frame);
+      overlay.appendChild(closeBtn);
+      document.body.appendChild(overlay);
+      emulatorOverlay = overlay;
+    }
+
+    function closeEmulatorOverlay(commit = true) {
+      if (!emulatorOverlay) return;
+      emulatorOverlay.remove();
+      emulatorOverlay = null;
+      if (commit) {
+        commitActivePlaytime();
+        activeLaunchedGame = null;
+        launchStartMs = null;
+        updateAchievementsBar();
+        updateFocus();
       }
     }
 
@@ -2103,6 +2132,11 @@
     });
 
     document.addEventListener("keydown", e => {
+      if (emulatorOverlay) {
+        if (e.key === "Escape") closeEmulatorOverlay(true);
+        return;
+      }
+
       if (isConfigOpen()) {
         if (e.key === "Escape") closeConfigModal();
         return;
@@ -2246,9 +2280,16 @@
         return;
       }
       if (!wasControllerConnected) setControllerConnected(true);
+      controllerStatus.title = `Controle: ${gp.id} | mapeamento: ${gp.mapping || "não padrão (DInput)"}`;
 
       const pressed = gp.buttons.map(b => Boolean(b && b.pressed));
       const justPressed = idx => pressed[idx] && !prevButtons[idx];
+
+      if (emulatorOverlay) {
+        if (pressed[8] && pressed[9] && !(prevButtons[8] && prevButtons[9])) closeEmulatorOverlay(true);
+        prevButtons = pressed;
+        return;
+      }
 
       if (isConfigOpen()) {
         if (justPressed(1)) closeConfigModal();
