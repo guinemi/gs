@@ -281,11 +281,10 @@
     }
 
     .controller-chip {
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-color: rgba(148, 163, 184, 0.28);
       color: #e2e8f0;
       padding: 0 12px;
       gap: 6px;
-      cursor: pointer;
     }
 
     .controller-led {
@@ -294,16 +293,6 @@
       border-radius: 50%;
       background: #475569;
       transition: background 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .controller-chip.is-reconnecting {
-      background: rgba(120, 53, 15, 0.55);
-      border-color: rgba(251, 191, 36, 0.75);
-    }
-
-    .controller-chip.is-reconnecting .controller-led {
-      background: #f59e0b;
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.95);
     }
 
     .controller-chip.is-connected {
@@ -888,12 +877,12 @@
         </div>
 
         <div class="top-status-group">
-          <button id="controllerStatus" type="button" class="status-chip controller-chip" title="Controle — Clique para desconectar e reconectar">
+          <div id="controllerStatus" class="status-chip controller-chip" title="Controle">
             <svg class="sys-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M6.8 6.5h10.4a4.8 4.8 0 0 1 4.73 5.56l-.68 4.4A2.5 2.5 0 0 1 16.5 18l-2.3-2.3h-4.4L7.5 18a2.5 2.5 0 0 1-4.75-1.54l-.68-4.4A4.8 4.8 0 0 1 6.8 6.5Zm1.7 3.2v1.6H6.9v1.6h1.6v1.6h1.6v-1.6h1.6v-1.6h-1.6V9.7H8.5Zm7.8 2.4a1.15 1.15 0 1 0 0-2.3 1.15 1.15 0 0 0 0 2.3Zm2.2-1.9a1.15 1.15 0 1 0-2.3 0 1.15 1.15 0 0 0 2.3 0Z"/>
             </svg>
             <span id="controllerLed" class="controller-led" aria-hidden="true"></span>
-          </button>
+          </div>
 
           <div id="netStatus" class="status-chip" title="Internet">
             <svg class="sys-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1456,31 +1445,15 @@
         .replace(/>/g, "&gt;");
     }
 
-    function openEmulatorWindow({ title, system = "gba", romUrl = "" }) {
+    function openEmulatorTab({ title, system = "gba", romUrl = "" }) {
       const sys = system === "psx" ? "psx" : "gba";
       const core = sys === "psx" ? "pcsx_rearmed" : "mgba";
       const rawUrl = toRawGitHubUrl(romUrl);
       const safeTitle = escapeHtml(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
       const jsTitle = JSON.stringify(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
       const jsUrl = JSON.stringify(rawUrl || "");
-      const windowName = `rom_window_${sys}_${Date.now()}`;
-      const windowFeatures = "popup=yes,width=1280,height=720,left=60,top=60,resizable=yes,scrollbars=no";
 
-      let win = null;
-      try {
-        win = window.open("", windowName, windowFeatures);
-      } catch (_) {
-        win = null;
-      }
-
-      if (!win || win.closed) {
-        try {
-          win = window.open("", "_blank");
-        } catch (_) {
-          win = null;
-        }
-      }
-
+      const win = window.open("", "_blank");
       if (win && win.document) {
         win.document.open();
         win.document.write(`<!DOCTYPE html>
@@ -1525,165 +1498,6 @@
     });
   <\/script>
   <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
-  <script>
-    (function gerenciadorControleJanelaRom() {
-      const estadoSlots = new Map();
-      const teclasAtivas = new Map();
-      let ultimoEstadoBotao = [];
-
-      const MAPA_BOTOES = {
-        0: { code: "KeyZ", key: "z" },
-        1: { code: "KeyX", key: "x" },
-        2: { code: "KeyA", key: "a" },
-        3: { code: "KeyS", key: "s" },
-        8: { code: "Backspace", key: "Backspace" },
-        9: { code: "Enter", key: "Enter" },
-        12: { code: "ArrowUp", key: "ArrowUp" },
-        13: { code: "ArrowDown", key: "ArrowDown" },
-        14: { code: "ArrowLeft", key: "ArrowLeft" },
-        15: { code: "ArrowRight", key: "ArrowRight" }
-      };
-
-      function focarCanvas() {
-        const c = document.querySelector("canvas");
-        if (c && typeof c.focus === "function") {
-          try { c.focus(); } catch (_) {}
-        }
-      }
-
-      function limparTeclasAtivas() {
-        for (const [code, ativo] of teclasAtivas.entries()) {
-          if (ativo) {
-            const info = Object.values(MAPA_BOTOES).find(t => t.code === code) || { code, key: code };
-            teclasAtivas.set(code, false);
-            window.dispatchEvent(new KeyboardEvent("keyup", { code: info.code, key: info.key, bubbles: true, cancelable: true }));
-          }
-        }
-        ultimoEstadoBotao = [];
-      }
-
-      function dispararTecla(code, key, pressed) {
-        if (!code) return;
-        const jaAtiva = Boolean(teclasAtivas.get(code));
-        if (pressed && !jaAtiva) {
-          teclasAtivas.set(code, true);
-          window.dispatchEvent(new KeyboardEvent("keydown", { code, key, bubbles: true, cancelable: true }));
-        } else if (!pressed && jaAtiva) {
-          teclasAtivas.set(code, false);
-          window.dispatchEvent(new KeyboardEvent("keyup", { code, key, bubbles: true, cancelable: true }));
-        }
-      }
-
-      function emitirDesconexao(gp) {
-        limparTeclasAtivas();
-        const ev = new Event("gamepaddisconnected");
-        ev.gamepad = gp || null;
-        window.dispatchEvent(ev);
-        window.dispatchEvent(new CustomEvent("controleDesconectado", { detail: gp || null }));
-      }
-
-      function emitirReconexao(gp) {
-        if (!gp) return;
-        const ev = new Event("gamepadconnected");
-        ev.gamepad = gp;
-        window.dispatchEvent(ev);
-        window.dispatchEvent(new CustomEvent("controleReconectado", { detail: gp }));
-        focarCanvas();
-      }
-
-      function desconectarEReconectar() {
-        const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-        emitirDesconexao(pads[0] || null);
-        estadoSlots.clear();
-        setTimeout(() => {
-          const atuais = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-          for (const gp of atuais) {
-            estadoSlots.set(gp.index, { desconectado: false, id: gp.id });
-            emitirReconexao(gp);
-          }
-        }, 160);
-      }
-
-      window.desconectarEReconectarControle = desconectarEReconectar;
-
-      function tick() {
-        const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
-        const ativos = pads.filter(Boolean);
-
-        for (const gp of ativos) {
-          const anterior = estadoSlots.get(gp.index);
-          if (!anterior || anterior.desconectado) {
-            emitirReconexao(gp);
-          }
-          estadoSlots.set(gp.index, { desconectado: false, id: gp.id });
-        }
-
-        for (const [idx, info] of estadoSlots.entries()) {
-          if (!ativos.some(p => p.index === idx) && !info.desconectado) {
-            estadoSlots.set(idx, { ...info, desconectado: true });
-            emitirDesconexao(null);
-          }
-        }
-
-        const gpPrincipal = ativos[0] || null;
-        if (gpPrincipal) {
-          const botoes = gpPrincipal.buttons.map(b => Boolean(b && b.pressed));
-          if (botoes[10] && botoes[11] && !(ultimoEstadoBotao[10] && ultimoEstadoBotao[11])) {
-            desconectarEReconectar();
-          }
-          ultimoEstadoBotao = botoes;
-
-          Object.entries(MAPA_BOTOES).forEach(([idxStr, tecla]) => {
-            const idx = Number(idxStr);
-            dispararTecla(tecla.code, tecla.key, Boolean(botoes[idx]));
-          });
-
-          const axX = gpPrincipal.axes && gpPrincipal.axes.length > 0 ? Number(gpPrincipal.axes[0] || 0) : 0;
-          const axY = gpPrincipal.axes && gpPrincipal.axes.length > 1 ? Number(gpPrincipal.axes[1] || 0) : 0;
-          dispararTecla("ArrowLeft", "ArrowLeft", axX < -0.55);
-          dispararTecla("ArrowRight", "ArrowRight", axX > 0.55);
-          dispararTecla("ArrowUp", "ArrowUp", axY < -0.55);
-          dispararTecla("ArrowDown", "ArrowDown", axY > 0.55);
-        } else {
-          limparTeclasAtivas();
-        }
-
-        requestAnimationFrame(tick);
-      }
-
-      setInterval(() => {
-        const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-        for (const gp of pads) {
-          const st = estadoSlots.get(gp.index);
-          if (!st || st.desconectado) {
-            estadoSlots.set(gp.index, { desconectado: false, id: gp.id });
-            emitirReconexao(gp);
-          }
-        }
-      }, 300);
-
-      window.addEventListener("focus", () => {
-        const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-        if (pads[0]) emitirReconexao(pads[0]);
-      });
-
-      window.addEventListener("gamepadconnected", (e) => {
-        if (e.gamepad) {
-          estadoSlots.set(e.gamepad.index, { desconectado: false, id: e.gamepad.id });
-          focarCanvas();
-        }
-      });
-
-      window.addEventListener("gamepaddisconnected", (e) => {
-        if (e.gamepad && estadoSlots.has(e.gamepad.index)) {
-          estadoSlots.set(e.gamepad.index, { ...estadoSlots.get(e.gamepad.index), desconectado: true });
-        }
-        limparTeclasAtivas();
-      });
-
-      requestAnimationFrame(tick);
-    })();
-  <\/script>
 </body>
 </html>`);
         win.document.close();
@@ -1700,7 +1514,7 @@
       launchStartMs = Date.now();
 
       if (game.sistema === "psx" || game.sistema === "gba") {
-        openEmulatorWindow({
+        openEmulatorTab({
           title: game.nome,
           system: game.sistema,
           romUrl: game.link
@@ -1725,7 +1539,6 @@
         commitActivePlaytime();
         updateAchievementsBar();
       }
-      forcarReconexaoControles(true);
     });
 
     window.addEventListener("beforeunload", commitActivePlaytime);
@@ -2277,9 +2090,6 @@
       } else if (e.key.toLowerCase() === "y") {
         e.preventDefault();
         toggleSearch();
-      } else if (e.key.toLowerCase() === "r") {
-        e.preventDefault();
-        desconectarEReconectarControle();
       }
     });
 
@@ -2321,11 +2131,9 @@
     const controllerStatus = document.getElementById("controllerStatus");
     let prevButtons = [];
     let wasControllerConnected = false;
-    let isReconnectingController = false;
     let audioCtx = null;
-    const estadoControlesLauncher = new Map();
 
-    function playConnectBeep(freq = 880) {
+    function playConnectBeep() {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
@@ -2336,7 +2144,7 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
         gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.14);
         osc.connect(gain);
@@ -2346,105 +2154,24 @@
       } catch (_) {}
     }
 
-    function dispararEventoDesconexao(gp) {
-      prevButtons = [];
-      wasControllerConnected = false;
-      controllerStatus.classList.remove("is-connected");
-      const ev = new Event("gamepaddisconnected");
-      ev.gamepad = gp || null;
-      window.dispatchEvent(ev);
-      window.dispatchEvent(new CustomEvent("controleDesconectado", { detail: gp || null }));
-    }
-
-    function dispararEventoReconexao(gp) {
-      if (!gp) return;
-      const ev = new Event("gamepadconnected");
-      ev.gamepad = gp;
-      window.dispatchEvent(ev);
-      window.dispatchEvent(new CustomEvent("controleReconectado", { detail: gp }));
-    }
-
-    function desconectarEReconectarControle() {
-      if (isReconnectingController) return;
-      isReconnectingController = true;
-
-      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-      dispararEventoDesconexao(pads[0] || null);
-      estadoControlesLauncher.clear();
-      controllerStatus.classList.add("is-reconnecting");
-      playConnectBeep(520);
-
-      setTimeout(() => {
-        const atuais = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-        for (const gp of atuais) {
-          estadoControlesLauncher.set(gp.index, { desconectado: false, id: gp.id });
-          dispararEventoReconexao(gp);
-        }
-        if (atuais[0]) {
-          wasControllerConnected = true;
-          controllerStatus.classList.add("is-connected");
-          playConnectBeep(880);
-        }
-        controllerStatus.classList.remove("is-reconnecting");
-        isReconnectingController = false;
-        updateFocus();
-      }, 220);
-    }
-
-    window.desconectarEReconectarControle = desconectarEReconectarControle;
-    controllerStatus.addEventListener("click", desconectarEReconectarControle);
-
-    function forcarReconexaoControles(forcarEmAtivos = false) {
-      if (isReconnectingController) {
-        return navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-      }
-
-      const gamepads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
-      const conectados = gamepads.filter(Boolean);
-
-      for (const gp of conectados) {
-        const anterior = estadoControlesLauncher.get(gp.index);
-        if (forcarEmAtivos || !anterior || anterior.desconectado) {
-          dispararEventoReconexao(gp);
-        }
-        estadoControlesLauncher.set(gp.index, { desconectado: false, id: gp.id });
-      }
-
-      for (const [idx, info] of estadoControlesLauncher.entries()) {
-        if (!conectados.some(p => p.index === idx) && !info.desconectado) {
-          estadoControlesLauncher.set(idx, { ...info, desconectado: true });
-          dispararEventoDesconexao(null);
-        }
-      }
-
-      return conectados;
-    }
-
     function pollGamepad() {
       if (isConfigOpen()) {
         requestAnimationFrame(pollGamepad);
         return;
       }
 
-      const conectados = forcarReconexaoControles(false);
-      const gp = conectados[0] || null;
+      const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const gp = Array.from(gamepads).find(Boolean);
 
-      if (gp && !isReconnectingController) {
+      if (gp) {
         if (!wasControllerConnected) {
           wasControllerConnected = true;
-          playConnectBeep(880);
+          playConnectBeep();
         }
         controllerStatus.classList.add("is-connected");
 
         const pressed = gp.buttons.map(b => Boolean(b && b.pressed));
         const justPressed = idx => pressed[idx] && !prevButtons[idx];
-
-        if (justPressed(10) && justPressed(11)) {
-          desconectarEReconectarControle();
-          prevButtons = pressed;
-          requestAnimationFrame(pollGamepad);
-          return;
-        }
 
         if (justPressed(14)) navigateDirection("left");
         if (justPressed(15)) navigateDirection("right");
@@ -2455,7 +2182,7 @@
         if (justPressed(3)) toggleSearch();
 
         prevButtons = pressed;
-      } else if (!isReconnectingController) {
+      } else {
         wasControllerConnected = false;
         controllerStatus.classList.remove("is-connected");
         prevButtons = [];
@@ -2463,20 +2190,6 @@
 
       requestAnimationFrame(pollGamepad);
     }
-
-    setInterval(() => forcarReconexaoControles(false), 300);
-    window.addEventListener("gamepadconnected", (e) => {
-      if (e.gamepad) {
-        estadoControlesLauncher.set(e.gamepad.index, { desconectado: false, id: e.gamepad.id });
-        pollGamepad();
-      }
-    });
-    window.addEventListener("gamepaddisconnected", (e) => {
-      if (e.gamepad && estadoControlesLauncher.has(e.gamepad.index)) {
-        estadoControlesLauncher.set(e.gamepad.index, { ...estadoControlesLauncher.get(e.gamepad.index), desconectado: true });
-      }
-      prevButtons = [];
-    });
     requestAnimationFrame(pollGamepad);
 
     setInterval(cycleFeaturedWallpapers, 4500);
