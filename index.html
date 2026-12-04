@@ -1697,10 +1697,21 @@
       label.textContent = connected ? "Controle conectado" : "Sem controle";
     }
 
-    window.addEventListener("gamepadconnected", () => setControllerConnected(true));
+    function syncGamepadsAuto() {
+      try {
+        const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+        setControllerConnected(pads.length > 0);
+        return pads[0] || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    window.addEventListener("gamepadconnected", () => {
+      syncGamepadsAuto();
+    });
     window.addEventListener("gamepaddisconnected", () => {
-      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-      setControllerConnected(pads.length > 0);
+      syncGamepadsAuto();
     });
 
     window.addEventListener("keydown", (e) => {
@@ -1736,37 +1747,34 @@
     let lastPadMove = 0;
     let prevBtns = {};
     function pollController() {
-      if (!document.hasFocus()) {
-        requestAnimationFrame(pollController);
-        return;
-      }
-
       const pads = navigator.getGamepads ? navigator.getGamepads() : [];
       const pad = pads[0] || pads[1] || pads[2] || pads[3];
       if (pad) {
         setControllerConnected(true);
-        const now = performance.now();
-        const axX = pad.axes[0] || 0;
-        const axY = pad.axes[1] || 0;
+        if (document.hasFocus()) {
+          const now = performance.now();
+          const axX = pad.axes[0] || 0;
+          const axY = pad.axes[1] || 0;
 
-        const aPressed = !!pad.buttons[0]?.pressed;
-        const bPressed = !!pad.buttons[1]?.pressed;
-        const yPressed = !!pad.buttons[3]?.pressed;
+          const aPressed = !!pad.buttons[0]?.pressed;
+          const bPressed = !!pad.buttons[1]?.pressed;
+          const yPressed = !!pad.buttons[3]?.pressed;
 
-        if (isConfigOpen()) {
-          if (bPressed && !prevBtns[1]) closeConfigModal();
-          prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
-        } else {
-          if (now - lastPadMove > 170) {
-            if (pad.buttons[15]?.pressed || axX > 0.55) { applyFocus(focusIndex + 1, true); lastPadMove = now; }
-            else if (pad.buttons[14]?.pressed || axX < -0.55) { applyFocus(focusIndex - 1, true); lastPadMove = now; }
-            else if (pad.buttons[13]?.pressed || axY > 0.55) { applyFocus(focusIndex + 2, true); lastPadMove = now; }
-            else if (pad.buttons[12]?.pressed || axY < -0.55) { applyFocus(focusIndex - 2, true); lastPadMove = now; }
+          if (isConfigOpen()) {
+            if (bPressed && !prevBtns[1]) closeConfigModal();
+            prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
+          } else {
+            if (now - lastPadMove > 170) {
+              if (pad.buttons[15]?.pressed || axX > 0.55) { applyFocus(focusIndex + 1, true); lastPadMove = now; }
+              else if (pad.buttons[14]?.pressed || axX < -0.55) { applyFocus(focusIndex - 1, true); lastPadMove = now; }
+              else if (pad.buttons[13]?.pressed || axY > 0.55) { applyFocus(focusIndex + 2, true); lastPadMove = now; }
+              else if (pad.buttons[12]?.pressed || axY < -0.55) { applyFocus(focusIndex - 2, true); lastPadMove = now; }
+            }
+            if (aPressed && !prevBtns[0]) items()[focusIndex]?.click();
+            if (bPressed && !prevBtns[1] && currentView === "library") setView("home");
+            if (yPressed && !prevBtns[3]) document.getElementById("btnSearch").click();
+            prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
           }
-          if (aPressed && !prevBtns[0]) items()[focusIndex]?.click();
-          if (bPressed && !prevBtns[1] && currentView === "library") setView("home");
-          if (yPressed && !prevBtns[3]) document.getElementById("btnSearch").click();
-          prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
         }
       }
       requestAnimationFrame(pollController);
@@ -1775,6 +1783,7 @@
     renderCards();
     applyFocus(focusIndex, false);
     carregarRomsDaPasta();
+    syncGamepadsAuto();
     requestAnimationFrame(pollController);
   </script>
 </body>
