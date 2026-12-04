@@ -2,528 +2,1677 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#020612" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>Game Launcher</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interface Portátil — Estilo Console</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-
-    html, body {
+    * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      height: 100vh;
-      width: 100vw;
+    }
+
+    :root {
+      --bg-outer: #0b0d12;
+      --bg-rail: rgba(13, 16, 22, 0.84);
+      --bg-tile: rgba(25, 29, 38, 0.82);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --border-focus: #ffffff;
+      --accent-green: #22c55e;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-outer);
+      color: var(--text-primary);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
       overflow: hidden;
-      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-      color: #fff;
+      user-select: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes bootFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes cardTapPulse {
+      0% { transform: scale(1.035); }
+      50% { transform: scale(0.975); }
+      100% { transform: scale(1.035); }
+    }
+
+    .screen-frame {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(12, 15, 21, 0.58) 0%, rgba(10, 12, 17, 0.78) 100%),
+        url("https://images5.alphacoders.com/137/thumb-1920-1377065.png") center center / cover no-repeat;
+    }
+
+    .side-rail {
+      width: 48px;
+      background: var(--bg-rail);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-    }
-
-    .fundo-launcher {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background-image:
-        linear-gradient(to bottom, rgba(2, 6, 18, 0.55) 0%, rgba(2, 6, 18, 0.35) 50%, rgba(2, 6, 18, 0.65) 100%),
-        url("https://tl.ctcdn.com.br/KLobHSRTtTkxqB0WxUJ19PZvLtY=/1200x675/smart/filters:format(webp):quality(85)/a744cfcb-7c1c-46e3-8745-299098b60617.jpeg");
-      background-position: center center;
-      background-size: cover;
-      background-repeat: no-repeat;
-      filter: blur(2px);
-      transform: scale(1.03);
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 18px 30px;
-      z-index: 10;
+      padding: 12px 0;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 2;
     }
 
-    .topo-esquerda {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .btn-topo {
-      background: rgba(2, 6, 18, 0.65);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
+    .rail-item {
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
-      height: 38px;
-      padding: 0 12px;
-      font-size: 1.05rem;
-      cursor: pointer;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.02);
+      color: #64748b;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.2s, transform 0.15s;
+      cursor: default;
+      position: relative;
+      opacity: 0.55;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
     }
 
-    .btn-topo:hover,
-    .btn-topo:active {
-      background: rgba(0, 229, 255, 0.28);
-      border-color: #00e5ff;
-      transform: scale(1.06);
-    }
-
-    #titulo-jogo {
-      font-size: 1.35rem;
-      font-weight: 500;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.95);
-    }
-
-    .info-topo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 1rem;
-    }
-
-    #status-controle {
-      font-size: 0.85rem;
-      padding: 4px 10px;
-      border-radius: 12px;
-      background: rgba(2, 6, 18, 0.72);
+    .rail-item.selectable {
+      cursor: pointer;
+      opacity: 1;
       color: #cbd5e1;
-      transition: all 0.2s;
     }
 
-    #status-controle.ativo {
-      background: rgba(0, 229, 255, 0.25);
-      color: #00e5ff;
+    .rail-item svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
     }
 
-    .carrossel {
+    .rail-item.is-active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .rail-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 7px;
+      bottom: 7px;
+      width: 3px;
+      border-radius: 999px;
+      background: #ffffff;
+    }
+
+    .rail-dot-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+    }
+
+    .rail-gap {
+      flex: 1;
+    }
+
+    .main-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+      height: 100%;
+      z-index: 2;
+    }
+
+    .top-bar {
+      min-height: 52px;
+      padding: 8px 34px 4px 18px;
       display: flex;
       align-items: center;
-      gap: 22px;
-      padding: 0 43vw;
-      overflow-x: auto;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      flex: 1;
-      z-index: 10;
+      justify-content: space-between;
+      color: #f1f5f9;
+      flex-shrink: 0;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
     }
-    .carrossel::-webkit-scrollbar { display: none; }
 
-    .card {
-      flex: 0 0 auto;
-      width: 165px;
-      height: 245px;
-      border-radius: 14px;
+    .top-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      background: rgba(18, 22, 30, 0.55);
+      backdrop-filter: blur(8px);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .top-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    .lib-search-input {
+      background: rgba(15, 19, 27, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      outline: none;
+      width: 220px;
+      backdrop-filter: blur(8px);
+    }
+
+    .top-status-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(15, 19, 27, 0.65);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 14px;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1;
+    }
+
+    .status-chip svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .controller-chip {
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+
+    .controller-chip.is-connected {
+      background: rgba(20, 83, 45, 0.55);
+      border-color: rgba(74, 222, 128, 0.65);
+      color: #86efac;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.25);
+    }
+
+    .clock {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+    }
+
+    .battery-pct {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 38px 72px 20px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    #homeView, #libraryView {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .section {
+      margin-bottom: 16px;
+      animation: bootFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .section.section-featured-grow {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0;
+      min-height: 0;
+      animation-delay: 0.08s;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f8fafc;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+      flex-shrink: 0;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .jump-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      padding-right: 12px;
+    }
+
+    .jump-tile {
+      aspect-ratio: 0.88 / 1;
+      transform: scale(0.85);
+      transform-origin: center;
+      border-radius: 12px;
+      background: var(--bg-tile);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      position: relative;
       overflow: hidden;
       cursor: pointer;
-      border: 4px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.85);
-      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-      opacity: 1;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
     }
 
-    /* Capas maiores para Xbox Game Store e GeForce NOW Store */
-    .card.card-loja {
-      width: 215px;
-      height: 295px;
+    .tile-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
     }
 
-    .card img {
+    .tile-auto-art {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 10px 28px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(56, 189, 248, 0.22), transparent 55%),
+        linear-gradient(155deg, rgba(24, 32, 48, 0.96), rgba(10, 14, 23, 0.98));
+    }
+
+    .tile-auto-art.is-psx {
+      background:
+        radial-gradient(circle at 75% 20%, rgba(168, 85, 247, 0.24), transparent 55%),
+        linear-gradient(155deg, rgba(30, 24, 52, 0.96), rgba(12, 11, 24, 0.98));
+    }
+
+    .tile-sys-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #86efac;
+    }
+
+    .tile-auto-title {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #f1f5f9;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tile-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 18, 24, 0.08) 30%, rgba(10, 12, 17, 0.9) 100%);
+    }
+
+    .tile-caption {
+      position: relative;
+      z-index: 2;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mosaic-tile {
+      background: rgba(16, 19, 26, 0.62);
+      backdrop-filter: blur(8px);
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mosaic-cell {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      border-radius: 8px;
+      background: var(--bg-tile);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mosaic-cell img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      opacity: 1;
     }
 
-    .card.selecionado {
-      transform: scale(1.1);
+    .mosaic-mini-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-align: center;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.96));
+    }
+
+    .featured-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      min-height: 0;
+    }
+
+    .featured-card {
+      height: 100%;
+      border-radius: 14px;
+      background: var(--bg-tile);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      padding: 16px 18px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
+    }
+
+    .feat-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .feat-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 18, 24, 0.18) 0%, rgba(10, 12, 17, 0.9) 100%);
+    }
+
+    .featured-text {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .featured-text strong {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .featured-text span {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .library-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      animation: bootFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .library-count {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background: rgba(15, 19, 27, 0.65);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 18px;
+      padding-right: 8px;
+      animation: bootFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .lib-card {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: var(--bg-tile);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .empty-library {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      padding: 24px 0;
+    }
+
+    .selectable:hover,
+    .selectable.is-focused {
+      border-color: var(--border-focus);
+      transform: translateY(-4px) scale(0.91);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 14px 28px rgba(0, 0, 0, 0.75);
+      z-index: 5;
+    }
+
+    .featured-card.selectable:hover,
+    .featured-card.selectable.is-focused,
+    .lib-card.selectable:hover,
+    .lib-card.selectable.is-focused {
+      transform: translateY(-4px) scale(1.015);
+    }
+
+    .selectable:hover .tile-cover,
+    .selectable.is-focused .tile-cover {
+      transform: scale(1.08);
+    }
+
+    .selectable:hover .tile-caption,
+    .selectable.is-focused .tile-caption {
+      transform: translateX(3px);
+    }
+
+    .selectable:hover .mosaic-cell,
+    .selectable.is-focused .mosaic-cell {
+      transform: scale(1.04);
+    }
+
+    .selectable:hover .feat-cover,
+    .selectable.is-focused .feat-cover {
+      transform: scale(1.06);
+    }
+
+    .selectable:hover .featured-text,
+    .selectable.is-focused .featured-text {
+      transform: translateX(4px);
+    }
+
+    .selectable.is-tapped {
+      animation: cardTapPulse 0.22s ease;
+    }
+
+    .cfg-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 14, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .cfg-card {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(16, 20, 29, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cfg-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .cfg-card p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .cfg-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cfg-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(9, 12, 18, 0.9);
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .cfg-input:focus {
       border-color: #ffffff;
-      box-shadow: 0 0 25px rgba(255,255,255,0.75);
-      opacity: 1;
     }
 
-    .card.card-loja.selecionado {
-      transform: scale(1.12);
-      border-color: #00e5ff;
-      box-shadow: 0 0 28px rgba(0, 229, 255, 0.65);
+    .cfg-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
     }
 
-    @media (max-height: 500px) {
-      header { padding: 10px 22px; }
-      .card { width: 120px; height: 180px; }
-      .card.card-loja { width: 155px; height: 215px; }
+    .cfg-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(25, 31, 44, 0.9);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cfg-btn.primary {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: #07120a;
+    }
+
+    .bottom-shortcuts {
+      position: absolute;
+      right: 28px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #e2e8f0;
+      pointer-events: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .shortcut {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .key-circle {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
     }
   </style>
 </head>
 <body>
+  <div class="screen-frame">
+    <aside class="side-rail" aria-label="Menu lateral">
+      <button id="railHome" class="rail-item selectable is-active" title="Início">
+        <svg viewBox="0 0 24 24"><path d="M12 3.2 3 10.7V20h6v-6h6v6h6v-9.3l-9-7.5Z"/></svg>
+      </button>
+      <button id="railConfig" class="rail-item selectable" title="Configurações — Repositório / Pasta das ROMs">
+        <svg viewBox="0 0 24 24"><path d="M19.1 12.9a7.6 7.6 0 0 0 0-1.8l2.1-1.6-2-3.5-2.5 1a7.8 7.8 0 0 0-1.5-.9L14.8 3h-3.6l-.4 2.5a7.8 7.8 0 0 0-1.5.9l-2.5-1-2 3.5 2.1 1.6a7.6 7.6 0 0 0 0 1.8l-2.1 1.6 2 3.5 2.5-1c.5.4 1 .7 1.5.9l.4 2.5h3.6l.4-2.5c.5-.2 1-.5 1.5-.9l2.5 1 2-3.5-2.1-1.6ZM12 15.2A3.2 3.2 0 1 1 15.2 12 3.2 3.2 0 0 1 12 15.2Z"/></svg>
+      </button>
+      <button class="rail-item" title="Nuvem" aria-disabled="true">
+        <svg viewBox="0 0 24 24"><path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.7 8.4 4 4 0 0 0 6.5 19Z"/></svg>
+      </button>
+      <button class="rail-item" title="Loja" aria-disabled="true">
+        <svg viewBox="0 0 24 24"><path d="M7 7V6a5 5 0 0 1 10 0v1h3v13H4V7h3Zm2 0h6V6a3 3 0 0 0-6 0v1Z"/></svg>
+      </button>
+      <button class="rail-item" title="Perfil" aria-disabled="true">
+        <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>
+      </button>
 
-  <div class="fundo-launcher"></div>
+      <div class="rail-gap"></div>
 
-  <header>
-    <div class="topo-esquerda">
-      <button class="btn-topo" title="Voltar ao início" onclick="selecionar(0)">🏠</button>
-      <div id="titulo-jogo">Sem jogos cadastrados</div>
+      <button class="rail-item" title="Atualizações" aria-disabled="true">
+        <span class="rail-dot-badge"></span>
+        <svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-14 0v5l-2 2v1h18v-1l-2-2Z"/></svg>
+      </button>
+      <button class="rail-item" title="Mais" aria-disabled="true">
+        <svg viewBox="0 0 24 24"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 19h14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </aside>
+
+    <div class="main-panel">
+      <header class="top-bar">
+        <div class="top-nav-group">
+          <button id="btnBack" class="top-btn selectable" title="Voltar">‹</button>
+          <button id="btnSearch" class="top-btn selectable" title="Pesquisar">
+            <svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.24 4.25-1.41 1.41-4.25-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+          </button>
+          <input type="text" id="searchInput" class="lib-search-input hidden" placeholder="Buscar na Game Library..." />
+        </div>
+
+        <div class="top-status-group">
+          <div id="controllerStatus" class="status-chip controller-chip" title="Status do controle">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6.8 6.5h10.4a4.8 4.8 0 0 1 4.73 5.56l-.68 4.4A2.5 2.5 0 0 1 16.5 18l-2.3-2.3h-4.4L7.5 18a2.5 2.5 0 0 1-4.75-1.54l-.68-4.4A4.8 4.8 0 0 1 6.8 6.5Zm1.7 3.2v1.6H6.9v1.6h1.6v1.6h1.6v-1.6h1.6v-1.6h-1.6V9.7H8.5Zm7.8 2.4a1.15 1.15 0 1 0 0-2.3 1.15 1.15 0 0 0 0 2.3Zm2.2-1.9a1.15 1.15 0 1 0-2.3 0 1.15 1.15 0 0 0 2.3 0Z"/>
+            </svg>
+            <span id="controllerLabel">Sem controle</span>
+          </div>
+
+          <div id="netStatus" class="status-chip" title="Conexão de internet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M2.5 8.5a14.5 14.5 0 0 1 19 0"/>
+              <path d="M6 12.5a9.5 9.5 0 0 1 12 0"/>
+              <path d="M9.5 16.5a4.5 4.5 0 0 1 5 0"/>
+              <circle cx="12" cy="19.5" r="1.2" fill="currentColor" stroke="none"/>
+            </svg>
+            <span id="netLabel">Online</span>
+          </div>
+
+          <div id="batteryStatus" class="status-chip" title="Bateria">
+            <svg viewBox="0 0 26 16" fill="none">
+              <rect x="1" y="2" width="21" height="12" rx="3" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M24 6v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect id="batteryFill" x="3.2" y="4.2" width="14.5" height="7.6" rx="1.5" fill="#4ade80"/>
+            </svg>
+            <span id="batteryLabel" class="battery-pct">100%</span>
+          </div>
+
+          <div class="status-chip">
+            <span id="clock" class="clock">7:10 AM</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div id="homeView">
+          <section class="section">
+            <h2 class="section-title">Jump back in</h2>
+            <div id="jumpRow" class="jump-row"></div>
+          </section>
+
+          <section class="section section-featured-grow">
+            <h2 class="section-title">Featured</h2>
+            <div id="featuredRow" class="featured-row"></div>
+          </section>
+        </div>
+
+        <div id="libraryView" class="hidden">
+          <div class="library-head">
+            <h2 class="section-title" style="margin-bottom: 0;">Game Library</h2>
+            <span id="libraryCount" class="library-count">0 itens</span>
+          </div>
+          <div id="libraryGrid" class="library-grid"></div>
+          <p id="emptyLibrary" class="empty-library hidden">Nenhum jogo encontrado.</p>
+        </div>
+      </main>
+
+      <div class="bottom-shortcuts">
+        <span class="shortcut"><i class="key-circle">B</i> Back</span>
+        <span class="shortcut"><i class="key-circle">Y</i> Search</span>
+      </div>
     </div>
-    <div class="info-topo">
-      <span id="status-controle">🎮 Aperte um botão</span>
-      <span id="relogio">00:00</span>
-    </div>
-  </header>
+  </div>
 
-  <div class="carrossel" id="lista-jogos"></div>
-  <div style="height: 24px;"></div>
+  <!-- Modal de Configurações: Repositório / Pasta das ROMs e Capas -->
+  <div id="configModal" class="cfg-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+    <div class="cfg-card">
+      <h3 id="cfgTitle">Repositório / Pastas de ROMs e Capas</h3>
+      <p>Informe o repositório ou pasta das ROMs no GitHub e o nome da pasta ou arquivo de capas no mesmo repositório (padrão: <code>capas</code>).</p>
+      <label class="cfg-label">
+        Link do repositório ou pasta das ROMs no GitHub
+        <input type="text" id="romHostInput" class="cfg-input" placeholder="https://github.com/guinemi/ROMS-PS1-GBA" />
+      </label>
+      <label class="cfg-label">
+        Pasta ou arquivo de capas no mesmo repositório
+        <input type="text" id="coverFolderInput" class="cfg-input" placeholder="capas" />
+      </label>
+      <div class="cfg-actions">
+        <button id="btnCancelConfig" class="cfg-btn">Cancelar</button>
+        <button id="btnSaveConfig" class="cfg-btn primary">Salvar e carregar</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // =========================================================================
-    // COLOQUE SEUS JOGOS AQUI DENTRO
-    // =========================================================================
-    const JOGOS = [
+    const PASTA_ROMS_GITHUB = "https://github.com/guinemi/ROMS-PS1-GBA";
+    const PASTA_CAPAS_PADRAO = "capas";
+
+    const DESTAQUES = [
       {
         nome: "XBOX GAME STORE",
-        capa: "https://raw.githubusercontent.com/guinemi/gs/refs/heads/main/1.png",
-        link: "https://play.xbox.com/gallery/games",
-        destaque: true
+        capa: "https://www.adrenaline.com.br/wp-content/uploads/2020/06/xbox_store_logo.jpg",
+        link: "https://play.xbox.com/gallery/games"
       },
       {
         nome: "GEFORCE NOW STORE",
-        capa: "https://raw.githubusercontent.com/guinemi/gs/refs/heads/main/2.png",
-        link: "https://play.geforcenow.com/mall/#/layout/games/gameSectionGrid",
-        destaque: true
-      },
-      {
-        nome: "STARDEW VALLEY",
-        capa: "https://cdn2.steamgriddb.com/thumb/992fbfcd780c3f522308d44f1b13ee19.jpg",
-        link: "https://ported2browser.io/games/stardew-valley"
-      },
-      {
-        nome: "HOLLOW KNIGHT",
-        capa: "https://cdn2.steamgriddb.com/thumb/a5a0c5ac425e42b153a40f2395a98acb.jpg",
-        link: "https://ported2browser.com/ports/01M44503CEN5XSHT5W09SEK5M7"
-      },
-      {
-        nome: "GTA III",
-        capa: "https://cdn2.steamgriddb.com/thumb/d705c3204a95c4eb31deb2d7e832d3f6.png",
-        link: "https://ported2browser.com/ports/01M30H15H0252W2HHA2XVRT6WY"
-      },
-      {
-        nome: "GTA VICE CITY",
-        capa: "https://cdn2.steamgriddb.com/grid/c8aa48a3667e7a29486f3f978b0e0279.png",
-        link: "https://ported2browser.com/ports/01M5MDYY1PG4GVKA89PBVZNPCJ"
-       },
-       {
-        nome: "HALLO ENVOLVED",
-        capa: "https://cdn2.steamgriddb.com/grid/4941099ef5ba20b7fcede3ae976c8545.jpg",
-        link: "https://ported2browser.com/ports/01M4E1FFCXNE4Y9XAES8PWTAKF"
-      },
-      {
-        nome: "MARIO KART",
-        capa: "https://cdn2.steamgriddb.com/grid/bc11db020cb9418782afa3d1e0a1209b.png",
-        link: "https://ported2browser.com/ports/01M44503CKESP22FADTF8K56Y2"
-      },
-      {
-        nome: "PEAK",
-        capa: "https://cdn2.steamgriddb.com/grid/b53b8b48c4b228b070851d52800bb9e1.png",
-        link: "https://ported2browser.com/ports/01M2S6FQD72E986AVX98S3G7S8"
-      },
-      {
-        nome: "BALATRO",
-        capa: "https://cdn2.steamgriddb.com/grid/1f19a23e2ebcaa7d6cda51dab567cd23.jpg",
-        link: "https://ported2browser.com/ports/01M43QB99Z7168318Q3B13SDEC"
-      },
-      {
-        nome: "BUCKSHOT ROLLETE",
-        capa: "https://cdn2.steamgriddb.com/grid/19533bf41c8c08ff2a7b3ff9500a7279.png",
-        link: "https://ported2browser.com/ports/01M43QB9A7XZ86ESQKKQR0DYYQ"
-       },
-      {
-        nome: "MARIO 64",
-        capa: "https://cdn2.steamgriddb.com/grid/f6688fcc298d6dee5c1898e2b090621c.png",
-        link: "https://ported2browser.com/ports/01M4EQCYEE9E2PW5S7A31PW2WJ"
-       },
-      {
-        nome: "A DIFFICULT",
-        capa: "https://cdn2.steamgriddb.com/grid/733775e8d960a717b77d8733ea0b7cd1.jpg",
-        link: "https://ported2browser.com/ports/01M43QB99T8SPYYM8N3JSK1E1W"
-       },
-      {
-        nome: "PES",
-        capa: "https://cdn2.steamgriddb.com/grid/ec821d1062992e9e6fae3786bc3ea370.png",
-        link: "https://ported2browser.com/ports/01M4B92X82EKAC22BJQG34P2DZ"
-       },
-      {
-        nome: "MINECRAFT",
-        capa: "https://cdn2.steamgriddb.com/grid/da1f30bb11d0f922ee8bf22363e9ce64.png",
-        link: "https://ported2browser.com/ports/01M4NS3EHQMA8ZCCNFGHXK4ZXK"
-       },
-      {
-        nome: "CRASH BASH",
-        capa: "https://cdn2.steamgriddb.com/grid/d90480201d2a2d2748607a776928dc00.png",
-        link: "https://ported2browser.com/ports/01M4BP4FZYYRWQ3BRS3R59JTVM"
-       },
-      {
-        nome: "PLAGUE INC.",
-        capa: "https://cdn2.steamgriddb.com/grid/e682d28366049db8a82c77a698c46645.png",
-        link: "https://ported2browser.com/ports/01M2S6FQD35SJE11SQYVNNW95V"
-       },
-      {
-        nome: "AMONG US",
-        capa: "https://cdn2.steamgriddb.com/grid/abaa9aa65a3f698cf1b3e51d4ffcb0f3.png",
-        link: "https://ported2browser.com/ports/01M2S6FQD8H176M4GNFJH3CFMA"
-       },
-      {
-        nome: "SKATE III",
-        capa: "https://cdn2.steamgriddb.com/grid/69ca8f0f8fd6572165bbedc3ac5c1427.png",
-        link: "https://ported2browser.com/ports/01M4RSDRCPXRTKPRT50EBRRCW5"
-       },
-      {
-        nome: "DRAGON BALL Z BK III",
-        capa: "https://cdn2.steamgriddb.com/grid/a063f674ba56592d4036ab8012ae76a1.png",
-        link: "https://ported2browser.com/ports/01M4V2830GAM8TR0DRKH0AFJ58"
-       },
-      {
-        nome: "ANIMAL CROSSING",
-        capa: "https://cdn2.steamgriddb.com/grid/dbe840e1e6cd1fa38a486d524135b392.png",
-        link: "https://ported2browser.com/ports/01M43QB99X6S6Q0DKBH7PM0VSP"
-       },
-      {
-        nome: "FIFA STREET 2",
-        capa: "https://cdn2.steamgriddb.com/grid/81c9b58ac635b0567e07ddd2a8e469e1.png",
-        link: "https://ported2browser.com/ports/01M4YVQTQE90S38WTZ0BKXH8Q2"
-       },
-      {
-        nome: "TERRARIA",
-        capa: "https://cdn2.steamgriddb.com/grid/020c38173caff02033564200e0288aa9.png",
-        link: "https://ported2browser.com/ports/01M4SGSKVNXC4T605S1WMXEFGD"
-       },
-      {
-        nome: "GUITAR HERO III",
-        capa: "https://cdn2.steamgriddb.com/grid/1e4bdd57bf6d90076f4d8eb424020d3b.png",
-        link: "https://ported2browser.com/ports/01M4ZTRTTVV7VXERJHAZTYTGNG"
-       },
-      {
-        nome: "SUPER MARIO 64",
-        capa: "https://cdn2.steamgriddb.com/grid/20294997a668b1d2a2a653e6e3962b35.png",
-        link: "https://ported2browser.com/ports/01M2R5GXHXJ5YDS8DRFG0D6K4X"
-       },
-      {
-        nome: "STARDEW VALLEY",
-        capa: "https://cdn2.steamgriddb.com/grid/996e24639b91722571c81723760023e0.png",
-        link: "https://ported2browser.com/ports/01M2S6FQCMXDKZVKZTF859YQPV"
-       },
-      {
-        nome: "BROTATO",
-        capa: "https://cdn2.steamgriddb.com/grid/6d6af712d02a059b358636645c036915.png",
-        link: "https://ported2browser.com/ports/01M2S6FQCGWMF0MX5QFCTT45XY"
-       },
-      {
-        nome: "MISIDE",
-        capa: "https://cdn2.steamgriddb.com/grid/a442e9646a0486b50a73668dde7d82fc.png",
-        link: "https://ported2browser.com/ports/01M2S6FQC9KFKA54K5M3MPRMF3"
-       },
-      {
-        nome: "NEED FOR SPEED UNDERGROUND 2",
-        capa: "https://cdn2.steamgriddb.com/grid/8763b03d427d69f413df44433092276c.png",
-        link: "https://ported2browser.com/ports/01M52FZSRNZZ4GTNF764YGZSN5"
-       },
-      {
-        nome: "TEKKEN DARK RESURETION",
-        capa: "https://cdn2.steamgriddb.com/grid/8587c95bad699891a6a0cd9e9f7dfbda.png",
-        link: "https://ported2browser.com/ports/01M4ZTRTVENYXSAPMVX1HHCNXG"
-       },
-      {
-        nome: "TETHAL COMPANY",
-        capa: "https://cdn2.steamgriddb.com/grid/196a5cad7254e133fbb226989034e460.png",
-        link: "https://ported2browser.com/ports/01M2S6FQDGDYK2CV6160883EX1"
-       },
-      {
-        nome: "BALLANCE",
-        capa: "https://cdn2.steamgriddb.com/grid/5d2e7e082b4781f4b63609210f7e7ca5.png",
-        link: "https://ported2browser.com/ports/01M4X88D29JXMN9X9NFE8R5XD9"
-       },
-      {
-        nome: "CELESTE",
-        capa: "https://cdn2.steamgriddb.com/grid/52b2e7b4013ebfcf3f6f2961931d5040.png",
-        link: "https://ported2browser.com/ports/01M43QB9A9Q0ZEAWA0VK05SJBJ"
-       },
-      {
-        nome: "VAMPIRE SURVIVOR",
-        capa: "https://cdn2.steamgriddb.com/grid/b6c580b0ed08cf19c925be5a68475cd4.jpg",
-        link: "https://ported2browser.com/ports/01M44503DP1XDD5Z0GD066BXD3"
-       },
-      {
-        nome: "NAZI ZOMBIES",
-        capa: "https://cdn2.steamgriddb.com/grid/58db9305c7232968136cb4d3323ce0dc.png",
-        link: "https://ported2browser.com/ports/01M4K0QWRCWEP9REGC7VSBZ98C"
-       },
-      {
-        nome: "RETURN CASTLE",
-        capa: "https://cdn2.steamgriddb.com/grid/376fa4e9db29db031e42237b552e0dd1.png",
-        link: "https://ported2browser.com/ports/01M30H15GGBJVK6CASYEVR711R"
-       },
-      {
-        nome: "WWE SMACKDOWN",
-        capa: "https://cdn2.steamgriddb.com/grid/816f5f6b759e7ebdebb05e34a3506308.png",
-        link: "https://ported2browser.com/ports/01M5FCF85VETP37QCPVXPNRTWQ"
-       },
-      {
-        nome: "SUPER SMASH BROS",
-        capa: "https://cdn2.steamgriddb.com/grid/ef6a34ef0a948a42a3e116a2fa31dc8d.png",
-        link: "https://ported2browser.com/ports/01M2R5GXHZ8CAQCRGM83A2NB5C"
-       },
-      {
-        nome: "MORTAL KOMBAT SHAOLIN",
-        capa: "https://cdn2.steamgriddb.com/grid/63ae751752f2ecaa688e89800bb61a53.png",
-        link: "https://ported2browser.com/ports/01M5GWYE0QWTT93A5DX346W947"
-       },
-   
+        capa: "https://pclabs.com.br/wp-content/uploads/2024/11/4d474520-d87f-4b4a-bc18-2ca63327147d.jpg",
+        link: "https://play.geforcenow.com/mall/#/layout/games/gameSectionGrid"
+      }
     ];
 
-    // =========================================================================
-    // MOTOR DO LAUNCHER + SOM DE NAVEGAÇÃO
-    // =========================================================================
-    const listaEl = document.getElementById('lista-jogos');
-    const tituloEl = document.getElementById('titulo-jogo');
-    const statusEl = document.getElementById('status-controle');
-    let atual = 0;
-    let cards = [];
-    let audioCtx = null;
+    const EXTENSOES_ROM = ["gba", "zip", "chd", "pbp", "iso", "bin", "cue"];
+    const EXTENSOES_CAPA_IMG = ["png", "jpg", "jpeg", "webp", "gif"];
+    const ROM_SOURCE_STORAGE_KEY = "portable_ui_github_rom_source_v1";
+    const COVER_FOLDER_STORAGE_KEY = "portable_ui_github_cover_folder_v1";
 
-    function tocarSomTecla() {
+    let JOGOS = [...DESTAQUES];
+
+    const jumpRow = document.getElementById("jumpRow");
+    const featuredRow = document.getElementById("featuredRow");
+    const libraryGrid = document.getElementById("libraryGrid");
+    const homeView = document.getElementById("homeView");
+    const libraryView = document.getElementById("libraryView");
+    const searchInput = document.getElementById("searchInput");
+
+    const railHome = document.getElementById("railHome");
+    const railConfig = document.getElementById("railConfig");
+    const configModal = document.getElementById("configModal");
+    const romHostInput = document.getElementById("romHostInput");
+    const coverFolderInput = document.getElementById("coverFolderInput");
+    const btnCancelConfig = document.getElementById("btnCancelConfig");
+    const btnSaveConfig = document.getElementById("btnSaveConfig");
+
+    let currentView = "home";
+    let focusIndex = 3;
+
+    function isConfigOpen() {
+      return !configModal.classList.contains("hidden");
+    }
+
+    function getRomSourceUrl() {
       try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return (localStorage.getItem(ROM_SOURCE_STORAGE_KEY) || PASTA_ROMS_GITHUB).trim();
+      } catch (_) {
+        return PASTA_ROMS_GITHUB;
+      }
+    }
 
-        const agora = audioCtx.currentTime;
+    function setRomSourceUrl(url) {
+      try {
+        const clean = (url || "").trim();
+        if (clean) {
+          localStorage.setItem(ROM_SOURCE_STORAGE_KEY, clean);
+        } else {
+          localStorage.removeItem(ROM_SOURCE_STORAGE_KEY);
+        }
+      } catch (_) {}
+    }
+
+    function getCoverFolder() {
+      try {
+        return (localStorage.getItem(COVER_FOLDER_STORAGE_KEY) || PASTA_CAPAS_PADRAO)
+          .trim()
+          .replace(/^\/+|\/+$/g, "");
+      } catch (_) {
+        return PASTA_CAPAS_PADRAO;
+      }
+    }
+
+    function setCoverFolder(folder) {
+      try {
+        const clean = (folder || "").trim().replace(/^\/+|\/+$/g, "");
+        if (clean) {
+          localStorage.setItem(COVER_FOLDER_STORAGE_KEY, clean);
+        } else {
+          localStorage.removeItem(COVER_FOLDER_STORAGE_KEY);
+        }
+      } catch (_) {}
+    }
+
+    function parseGitHubFolder(inputUrl) {
+      const clean = (inputUrl || "").trim().replace(/\/+$/, "");
+      if (!clean) return null;
+
+      let m = clean.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:tree|blob)\/([^/]+)\/(.+)$/i);
+      if (m) {
+        return { owner: m[1], repo: m[2], ref: m[3], path: decodeURIComponent(m[4]) };
+      }
+
+      m = clean.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)(?:\/tree\/([^/]+))?$/i);
+      if (m) {
+        return { owner: m[1], repo: m[2], ref: m[3] || "main", path: "" };
+      }
+
+      m = clean.match(/^https?:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+)$/i);
+      if (m) {
+        const parts = decodeURIComponent(m[4]).split("/");
+        parts.pop();
+        return { owner: m[1], repo: m[2], ref: m[3], path: parts.join("/") };
+      }
+
+      m = clean.match(/^([^/\s]+)\/([^/\s]+)$/);
+      if (m) {
+        return { owner: m[1], repo: m[2], ref: "main", path: "" };
+      }
+
+      return null;
+    }
+
+    function normalizeKey(str) {
+      return (str || "")
+        .replace(/\.[^.]+$/, "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    const STOPWORDS_CAPA = new Set([
+      "version", "ver", "the", "and", "of", "usa", "eur", "europe", "japan", "world",
+      "lsa", "rev", "v1", "v2", "v3", "image", "jpg", "jpeg", "png", "webp"
+    ]);
+
+    function tokensRelevantes(str) {
+      return normalizeKey(str)
+        .split(/\s+/)
+        .map(t => t.replace(/([a-z]{3,})s\b/g, "$1"))
+        .filter(t => t && t.length >= 2 && !STOPWORDS_CAPA.has(t) && !/^\d+(\.\d+)?$/.test(t));
+    }
+
+    function formatGameTitle(filename) {
+      const withoutExt = filename.replace(/\.[^.]+$/, "");
+      const cleaned = withoutExt
+        .replace(/\(.*?\)|\[.*?\]/g, " ")
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      return cleaned || withoutExt;
+    }
+
+    function detectSystem(filename) {
+      const ext = filename.split(".").pop().toLowerCase();
+      return ["chd", "cue", "bin", "iso", "pbp"].includes(ext) ? "psx" : "gba";
+    }
+
+    async function listarConteudoGitHub(owner, repo, ref, subPath) {
+      const encodedPath = subPath
+        ? `/${encodeURIComponent(subPath).replace(/%2F/g, "/")}`
+        : "";
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents${encodedPath}?ref=${encodeURIComponent(ref)}`;
+      const res = await fetch(apiUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    function registrarEntradaCapa(listaCapas, rotulo, imgUrl) {
+      if (!imgUrl) return;
+      const tokens = tokensRelevantes(rotulo);
+      listaCapas.push({
+        rotulo,
+        chave: normalizeKey(rotulo),
+        tokens,
+        url: imgUrl
+      });
+    }
+
+    function extrairParesDoTexto(texto, nomeArquivo) {
+      const pares = [];
+      const linhas = (texto || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let ultimaUrlSemNome = "";
+
+      for (const linha of linhas) {
+        const urlMatch = linha.match(/https?:\/\/[^\s"'<>]+/i);
+        if (urlMatch) {
+          const url = urlMatch[0].replace(/[),;]+$/, "");
+          const resto = linha
+            .replace(urlMatch[0], " ")
+            .replace(/^[\s\-:|–—]+|[\s\-:|–—]+$/g, " ")
+            .trim();
+
+          if (resto) {
+            pares.push({ nome: resto, url });
+            ultimaUrlSemNome = "";
+          } else {
+            ultimaUrlSemNome = url;
+          }
+        } else if (ultimaUrlSemNome) {
+          const nomeLinha = linha.replace(/^[\s\-:|–—]+|[\s\-:|–—]+$/g, " ").trim();
+          if (nomeLinha) {
+            pares.push({ nome: nomeLinha, url: ultimaUrlSemNome });
+            ultimaUrlSemNome = "";
+          }
+        }
+      }
+
+      if (!pares.length) {
+        const qualquerUrl = (texto || "").match(/https?:\/\/[^\s"'<>]+/i);
+        if (qualquerUrl && nomeArquivo) {
+          pares.push({
+            nome: nomeArquivo.replace(/\.[^.]+$/, ""),
+            url: qualquerUrl[0].replace(/[),;]+$/, "")
+          });
+        }
+      }
+
+      return pares;
+    }
+
+    async function lerTextoDeArquivoGitHub(entry, owner, repo, ref, folderPath) {
+      if (entry && typeof entry.content === "string" && entry.encoding === "base64") {
+        try {
+          const bin = atob(entry.content.replace(/\n/g, ""));
+          const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+          return new TextDecoder("utf-8").decode(bytes);
+        } catch (_) {}
+      }
+
+      const rawUrl =
+        (entry && entry.download_url) ||
+        `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${folderPath}/${encodeURIComponent(entry.name)}`;
+
+      const txtRes = await fetch(rawUrl);
+      if (!txtRes.ok) throw new Error(`HTTP ${txtRes.status}`);
+      return await txtRes.text();
+    }
+
+    async function carregarMapaCapas(parsed, coverFolder) {
+      const entradas = [];
+      const folderPath = coverFolder || PASTA_CAPAS_PADRAO;
+      if (!folderPath) return entradas;
+
+      try {
+        const data = await listarConteudoGitHub(parsed.owner, parsed.repo, parsed.ref, folderPath);
+
+        if (data && !Array.isArray(data) && data.type === "file") {
+          const conteudo = await lerTextoDeArquivoGitHub(data, parsed.owner, parsed.repo, parsed.ref, folderPath);
+          for (const par of extrairParesDoTexto(conteudo, data.name)) {
+            registrarEntradaCapa(entradas, par.nome, par.url);
+          }
+          return entradas;
+        }
+
+        const files = Array.isArray(data) ? data : [];
+        for (const entry of files) {
+          if (!entry || entry.type !== "file" || !entry.name) continue;
+          const ext = entry.name.split(".").pop().toLowerCase();
+          const rawUrl =
+            entry.download_url ||
+            `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${parsed.ref}/${folderPath}/${encodeURIComponent(entry.name)}`;
+
+          if (EXTENSOES_CAPA_IMG.includes(ext)) {
+            registrarEntradaCapa(entradas, entry.name, rawUrl);
+          } else {
+            try {
+              const conteudo = await lerTextoDeArquivoGitHub(entry, parsed.owner, parsed.repo, parsed.ref, folderPath);
+              for (const par of extrairParesDoTexto(conteudo, entry.name)) {
+                registrarEntradaCapa(entradas, par.nome, par.url);
+              }
+            } catch (_) {}
+          }
+        }
+      } catch (_) {}
+
+      return entradas;
+    }
+
+    function acharCapaNaPasta(listaCapas, filename, gameTitle) {
+      if (!Array.isArray(listaCapas) || !listaCapas.length) return "";
+
+      const chaves = [normalizeKey(filename), normalizeKey(gameTitle)].filter(Boolean);
+      for (const k of chaves) {
+        const exata = listaCapas.find(item => item.chave === k);
+        if (exata) return exata.url;
+      }
+
+      const jogoTokens = [...new Set([...tokensRelevantes(filename), ...tokensRelevantes(gameTitle)])];
+      if (!jogoTokens.length) return "";
+
+      let melhorUrl = "";
+      let melhorPontuacao = 0;
+
+      for (const item of listaCapas) {
+        if (!item.tokens || !item.tokens.length) continue;
+        let matches = 0;
+        for (const tCapa of item.tokens) {
+          if (jogoTokens.some(tJogo => tJogo === tCapa || (tJogo.length >= 4 && tCapa.length >= 4 && (tJogo.startsWith(tCapa) || tCapa.startsWith(tJogo))))) {
+            matches++;
+          }
+        }
+        const score = matches / item.tokens.length;
+        if (matches >= 1 && score >= 0.5 && (matches > melhorPontuacao || (matches === melhorPontuacao && score > 0.5))) {
+          melhorPontuacao = matches;
+          melhorUrl = item.url;
+        }
+      }
+
+      return melhorUrl;
+    }
+
+    function toRawGitHubUrl(url) {
+      const clean = (url || "").trim();
+      const match = clean.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i);
+      if (!match) return clean;
+      const [, user, repo, branch, path] = match;
+      return `https://raw.githubusercontent.com/${user}/${repo}/${branch}/${path}`;
+    }
+
+    async function carregarRomsDaPasta() {
+      const sourceUrl = getRomSourceUrl();
+      const coverFolder = getCoverFolder();
+      const parsed = parseGitHubFolder(sourceUrl);
+      if (!parsed) {
+        JOGOS = [...DESTAQUES];
+        renderCards();
+        return;
+      }
+
+      try {
+        const [dataRoms, listaCapas] = await Promise.all([
+          listarConteudoGitHub(parsed.owner, parsed.repo, parsed.ref, parsed.path),
+          carregarMapaCapas(parsed, coverFolder)
+        ]);
+
+        const files = Array.isArray(dataRoms) ? dataRoms : [];
+        const romGames = files
+          .filter((entry) => {
+            if (!entry || entry.type !== "file" || !entry.name) return false;
+            const ext = entry.name.split(".").pop().toLowerCase();
+            return EXTENSOES_ROM.includes(ext);
+          })
+          .map((entry) => {
+            const title = formatGameTitle(entry.name);
+            const system = detectSystem(entry.name);
+            const directUrl =
+              entry.download_url ||
+              `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${parsed.ref}/${parsed.path ? `${parsed.path}/` : ""}${encodeURIComponent(entry.name)}`;
+
+            return {
+              nome: title,
+              arquivo: entry.name,
+              capa: acharCapaNaPasta(listaCapas, entry.name, title),
+              sistema: system,
+              link: directUrl
+            };
+          });
+
+        JOGOS = [...DESTAQUES, ...romGames];
+      } catch (_) {
+        JOGOS = [...DESTAQUES];
+      }
+
+      if (currentView === "home") {
+        renderCards();
+        applyFocus(focusIndex, false);
+      } else {
+        renderLibrary();
+      }
+    }
+
+    function openConfigModal() {
+      romHostInput.value = getRomSourceUrl();
+      coverFolderInput.value = getCoverFolder();
+      configModal.classList.remove("hidden");
+      railHome.classList.remove("is-active");
+      railConfig.classList.add("is-active");
+      setTimeout(() => romHostInput.focus(), 20);
+    }
+
+    function closeConfigModal() {
+      configModal.classList.add("hidden");
+      railConfig.classList.remove("is-active");
+      if (currentView === "home") {
+        railHome.classList.add("is-active");
+      }
+    }
+
+    railConfig.addEventListener("click", openConfigModal);
+    btnCancelConfig.addEventListener("click", closeConfigModal);
+    configModal.addEventListener("click", (e) => {
+      if (e.target === configModal) closeConfigModal();
+    });
+    btnSaveConfig.addEventListener("click", () => {
+      setRomSourceUrl(romHostInput.value);
+      setCoverFolder(coverFolderInput.value);
+      closeConfigModal();
+      carregarRomsDaPasta();
+    });
+
+    function isWebUrl(url) {
+      return /^https?:\/\//i.test(url.trim());
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function openEmulatorTab({ title, system = "gba", romUrl = "" }) {
+      const sys = system === "psx" ? "psx" : "gba";
+      const core = sys === "psx" ? "pcsx_rearmed" : "mgba";
+      const rawUrl = toRawGitHubUrl(romUrl);
+      const safeTitle = escapeHtml(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
+      const jsTitle = JSON.stringify(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
+      const jsUrl = JSON.stringify(rawUrl || "");
+
+      const win = window.open("", "_blank");
+      if (win && win.document) {
+        win.document.open();
+        win.document.write(`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${safeTitle} — EmulatorJS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #05070b;
+      overflow: hidden;
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    #game {
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="game"></div>
+  <script>
+    const romSource = ${jsUrl};
+    window.EJS_player = "#game";
+    window.EJS_core = "${core}";
+    window.EJS_gameName = ${jsTitle};
+    window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+    window.EJS_startOnLoaded = true;
+    window.EJS_language = "pt-BR";
+    if (romSource) {
+      window.EJS_gameUrl = romSource;
+    }
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        const c = document.querySelector("canvas");
+        if (c && typeof c.focus === "function") c.focus();
+      }, 600);
+    });
+  <\/script>
+  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
+</body>
+</html>`);
+        win.document.close();
+        win.focus();
+      } else if (rawUrl && isWebUrl(rawUrl)) {
+        window.open(rawUrl, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function handleGameAction(item) {
+      const url = (item.link || "").trim();
+      if (item.sistema === "psx" || item.sistema === "gba") {
+        openEmulatorTab({
+          title: item.nome,
+          system: item.sistema,
+          romUrl: url
+        });
+        return;
+      }
+      if (url && isWebUrl(url)) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function pickRandomGames(source, count) {
+      if (!source.length) return [];
+      const pool = [...source];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const picked = [];
+      for (let i = 0; i < count; i++) {
+        picked.push(pool[i % pool.length]);
+      }
+      return picked;
+    }
+
+    function setView(viewName) {
+      currentView = viewName;
+      if (viewName === "home") {
+        homeView.classList.remove("hidden");
+        libraryView.classList.add("hidden");
+        searchInput.classList.add("hidden");
+        searchInput.value = "";
+        railHome.classList.add("is-active");
+        renderCards();
+        applyFocus(3, false);
+      } else {
+        homeView.classList.add("hidden");
+        libraryView.classList.remove("hidden");
+        railHome.classList.remove("is-active");
+        renderLibrary();
+        applyFocus(2, false);
+      }
+    }
+
+    function renderArtMarkup(jogo, cls = "tile-cover") {
+      if (jogo.capa) {
+        return `<img class="${cls}" src="${jogo.capa}" alt="${jogo.nome}" loading="lazy" onerror="this.remove()" />`;
+      }
+      const isPsx = jogo.sistema === "psx";
+      const sysLabel = isPsx ? "PS1" : "GBA";
+      return `
+        <div class="tile-auto-art ${isPsx ? "is-psx" : ""}">
+          <span class="tile-sys-tag">${sysLabel}</span>
+          <span class="tile-auto-title">${jogo.nome}</span>
+        </div>
+      `;
+    }
+
+    function renderCards() {
+      jumpRow.innerHTML = "";
+      featuredRow.innerHTML = "";
+
+      const jogosIndividuais = JOGOS.slice(2);
+      const listaTopo = jogosIndividuais.length > 0 ? jogosIndividuais : [{ nome: "Carregando ROMs...", capa: "", sistema: "gba", link: "" }];
+      const aleatorios4 = pickRandomGames(listaTopo, 4);
+
+      for (let i = 0; i < 4; i++) {
+        const jogo = aleatorios4[i] || { nome: `Jogo ${i + 1}`, capa: "", sistema: "gba", link: "" };
+
+        const tile = document.createElement("div");
+        tile.className = "jump-tile selectable";
+        tile.dataset.id = `rec-${i + 1}`;
+        tile.innerHTML = `
+          ${renderArtMarkup(jogo, "tile-cover")}
+          <div class="tile-shade"></div>
+          <span class="tile-caption">${jogo.nome}</span>
+        `;
+        tile.addEventListener("click", () => handleGameAction(jogo));
+        jumpRow.appendChild(tile);
+      }
+
+      const mosaic = document.createElement("div");
+      mosaic.className = "jump-tile mosaic-tile selectable";
+      mosaic.dataset.id = "library-all";
+      mosaic.title = "Abrir Game Library";
+      for (let i = 0; i < 4; i++) {
+        const item = listaTopo[i];
+        mosaic.innerHTML += `
+          <div class="mosaic-cell">
+            ${item && item.capa ? `<img src="${item.capa}" alt="" loading="lazy" onerror="this.remove()" />` : `<span class="mosaic-mini-label">${item ? item.nome : ""}</span>`}
+          </div>
+        `;
+      }
+      mosaic.addEventListener("click", () => setView("library"));
+      jumpRow.appendChild(mosaic);
+
+      const destaques = [
+        JOGOS[0] || { nome: "Destaque 1", capa: "", link: "" },
+        JOGOS[1] || { nome: "Destaque 2", capa: "", link: "" }
+      ];
+
+      destaques.forEach((item, i) => {
+        const card = document.createElement("div");
+        card.className = "featured-card selectable";
+        card.dataset.id = `feat-${i + 1}`;
+        card.innerHTML = `
+          ${item.capa ? `<img class="feat-cover" src="${item.capa}" alt="${item.nome}" />` : ""}
+          <div class="feat-shade"></div>
+          <div class="featured-text">
+            <strong>${item.nome}</strong>
+            <span>Abrir catálogo na nuvem</span>
+          </div>
+        `;
+        card.addEventListener("click", () => handleGameAction(item));
+        featuredRow.appendChild(card);
+      });
+
+      bindSelectableEvents();
+    }
+
+    function renderLibrary() {
+      const term = searchInput.value.trim().toLowerCase();
+      libraryGrid.innerHTML = "";
+
+      const somenteJogos = JOGOS.slice(2);
+      const filtrados = somenteJogos.filter(j => j.nome.toLowerCase().includes(term));
+
+      document.getElementById("libraryCount").textContent = `${filtrados.length} ${filtrados.length === 1 ? "jogo" : "jogos"}`;
+      document.getElementById("emptyLibrary").classList.toggle("hidden", filtrados.length > 0);
+
+      filtrados.forEach((jogo, idx) => {
+        const card = document.createElement("div");
+        card.className = "lib-card selectable";
+        card.dataset.id = `lib-${idx}`;
+        card.innerHTML = `
+          ${renderArtMarkup(jogo, "tile-cover")}
+          <div class="tile-shade"></div>
+          <span class="tile-caption">${jogo.nome}</span>
+        `;
+        card.addEventListener("click", () => handleGameAction(jogo));
+        libraryGrid.appendChild(card);
+      });
+
+      bindSelectableEvents();
+    }
+
+    const items = () => Array.from(document.querySelectorAll(".selectable")).filter(el => {
+      if (el.closest(".hidden")) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+
+    let audioCtx = null;
+    function playMoveSound() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
 
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(520, agora);
-        osc.frequency.exponentialRampToValueAtTime(760, agora + 0.045);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.04);
 
-        gain.gain.setValueAtTime(0.08, agora);
-        gain.gain.exponentialRampToValueAtTime(0.001, agora + 0.05);
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(0.035, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0003, now + 0.05);
 
         osc.connect(gain);
         gain.connect(audioCtx.destination);
 
-        osc.start(agora);
-        osc.stop(agora + 0.055);
-      } catch (e) {}
+        osc.start(now);
+        osc.stop(now + 0.055);
+      } catch (_) {}
     }
 
-    function atualizarRelogio() {
+    function applyFocus(nextIndex, withSound = false) {
+      if (isConfigOpen()) return;
+      const list = items();
+      if (!list.length) return;
+      const prevIndex = focusIndex;
+      focusIndex = ((nextIndex % list.length) + list.length) % list.length;
+      list.forEach(el => el.classList.remove("is-focused"));
+      const current = list[focusIndex];
+      current.classList.add("is-focused");
+      current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (withSound && prevIndex !== focusIndex) {
+        playMoveSound();
+      }
+    }
+
+    function bindSelectableEvents() {
+      const currentList = items();
+      currentList.forEach((el, idx) => {
+        el.onmouseenter = () => {
+          if (isConfigOpen()) return;
+          focusIndex = idx;
+          items().forEach(item => item.classList.remove("is-focused"));
+          el.classList.add("is-focused");
+        };
+        const prevClick = el.onclick;
+        el.onclick = (e) => {
+          el.classList.remove("is-tapped");
+          void el.offsetWidth;
+          el.classList.add("is-tapped");
+          if (prevClick) prevClick(e);
+        };
+      });
+    }
+
+    railHome.addEventListener("click", () => setView("home"));
+    document.getElementById("btnBack").addEventListener("click", () => {
+      if (currentView === "library") setView("home");
+    });
+    document.getElementById("btnSearch").addEventListener("click", () => {
+      if (currentView !== "library") setView("library");
+      searchInput.classList.remove("hidden");
+      searchInput.focus();
+    });
+    searchInput.addEventListener("input", () => {
+      if (currentView === "library") renderLibrary();
+    });
+
+    function updateClock() {
       const d = new Date();
-      document.getElementById('relogio').textContent =
-        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      document.getElementById("clock").textContent = d.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+      });
     }
-    setInterval(atualizarRelogio, 1000);
-    atualizarRelogio();
+    updateClock();
+    setInterval(updateClock, 15000);
 
-    JOGOS.forEach((jogo, i) => {
-      const div = document.createElement('div');
-      const ehLoja = Boolean(jogo.destaque);
-      div.className = 'card' + (ehLoja ? ' card-loja' : '') + (i === 0 ? ' selecionado' : '');
-      div.innerHTML = `<img src="${jogo.capa}" alt="${jogo.nome}">`;
-      div.onclick = () => {
-        if (atual === i) abrirJogo(i);
-        else selecionar(i, true);
-      };
-      listaEl.appendChild(div);
+    function updateNetStatus() {
+      const online = navigator.onLine;
+      const chip = document.getElementById("netStatus");
+      const label = document.getElementById("netLabel");
+      label.textContent = online ? "Online" : "Offline";
+      chip.style.opacity = online ? "1" : "0.65";
+    }
+    updateNetStatus();
+    window.addEventListener("online", updateNetStatus);
+    window.addEventListener("offline", updateNetStatus);
+
+    async function initBattery() {
+      if (!navigator.getBattery) return;
+      try {
+        const bat = await navigator.getBattery();
+        const renderBat = () => {
+          const pct = Math.round(bat.level * 100);
+          document.getElementById("batteryLabel").textContent = `${pct}%`;
+          const fill = document.getElementById("batteryFill");
+          const maxWidth = 14.5;
+          fill.setAttribute("width", Math.max(1.5, (pct / 100) * maxWidth));
+          fill.setAttribute("fill", bat.charging ? "#38bdf8" : pct <= 20 ? "#f87171" : "#4ade80");
+        };
+        renderBat();
+        bat.addEventListener("levelchange", renderBat);
+        bat.addEventListener("chargingchange", renderBat);
+      } catch (_) {}
+    }
+    initBattery();
+
+    function setControllerConnected(connected) {
+      const chip = document.getElementById("controllerStatus");
+      const label = document.getElementById("controllerLabel");
+      chip.classList.toggle("is-connected", connected);
+      label.textContent = connected ? "Controle conectado" : "Sem controle";
+    }
+
+    window.addEventListener("gamepadconnected", () => setControllerConnected(true));
+    window.addEventListener("gamepaddisconnected", () => {
+      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+      setControllerConnected(pads.length > 0);
     });
-    cards = document.querySelectorAll('.card');
-    if (JOGOS[0]) tituloEl.textContent = JOGOS[0].nome;
 
-    function selecionar(i, comSom = true) {
-      if (cards.length === 0) return;
-      cards[atual].classList.remove('selecionado');
-      atual = (i + cards.length) % cards.length;
-      cards[atual].classList.add('selecionado');
-      tituloEl.textContent = JOGOS[atual].nome;
-      cards[atual].scrollIntoView({ behavior: 'smooth', inline: 'center' });
-      if (comSom) tocarSomTecla();
+    window.addEventListener("keydown", (e) => {
+      if (isConfigOpen()) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeConfigModal();
+        } else if (e.key === "Enter" && (document.activeElement === romHostInput || document.activeElement === coverFolderInput)) {
+          e.preventDefault();
+          btnSaveConfig.click();
+        }
+        return;
+      }
+      if (document.activeElement === searchInput) {
+        if (e.key === "Escape" || e.key === "Enter") searchInput.blur();
+        return;
+      }
+      if (e.key === "Home") {
+        e.preventDefault();
+        setView("home");
+        return;
+      }
+      if (e.key === "ArrowRight") { e.preventDefault(); applyFocus(focusIndex + 1, true); }
+      if (e.key === "ArrowLeft")  { e.preventDefault(); applyFocus(focusIndex - 1, true); }
+      if (e.key === "ArrowDown")  { e.preventDefault(); applyFocus(focusIndex + 2, true); }
+      if (e.key === "ArrowUp")    { e.preventDefault(); applyFocus(focusIndex - 2, true); }
+      if (e.key === "Enter")      { items()[focusIndex]?.click(); }
+      if ((e.key === "Escape" || e.key === "Backspace") && currentView === "library") {
+        setView("home");
+      }
+    }, true);
+
+    // ===== CONTROLE (GAMEPAD) =====
+    let lastPadMove = 0;
+    let prevBtns = {};
+    let padWasConnected = null;
+
+    function getActivePad() {
+      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
+      return pads.find(p => p && p.connected) || null;
     }
 
-    function abrirJogo(i) {
-      if (!JOGOS[i]) return;
-      window.location.href = JOGOS[i].link;
-    }
+    function near(a, b) { return Math.abs(a - b) < 0.1; }
 
-    function setControleAtivo(ativo) {
-      if (ativo) {
-        statusEl.textContent = "🎮 Conectado";
-        statusEl.classList.add('ativo');
+    function pollController() {
+      requestAnimationFrame(pollController);
+
+      // só pausa se a aba estiver escondida (ex.: jogo aberto em outra aba)
+      if (document.visibilityState === "hidden") return;
+
+      const pad = getActivePad();
+      const connected = !!pad;
+      if (connected !== padWasConnected) {
+        padWasConnected = connected;
+        setControllerConnected(connected);
+      }
+      if (!pad) return;
+
+      const now = performance.now();
+      const axX = pad.axes[0] || 0;
+      const axY = pad.axes[1] || 0;
+
+      // direcional (hat) em controles fora do padrão Xbox (ex.: DInput)
+      let hatUp = false, hatDown = false, hatLeft = false, hatRight = false;
+      const hat = pad.axes[9];
+      if (pad.mapping !== "standard" && typeof hat === "number" && hat <= 1.01) {
+        hatUp = near(hat, -1) || near(hat, -0.714) || near(hat, 1);
+        hatRight = near(hat, -0.714) || near(hat, -0.428) || near(hat, -0.142);
+        hatDown = near(hat, -0.142) || near(hat, 0.142) || near(hat, 0.428);
+        hatLeft = near(hat, 0.428) || near(hat, 0.714) || near(hat, 1);
+      }
+
+      const aPressed = !!pad.buttons[0]?.pressed;
+      const bPressed = !!pad.buttons[1]?.pressed;
+      const yPressed = !!pad.buttons[3]?.pressed;
+
+      if (isConfigOpen()) {
+        if (bPressed && !prevBtns[1]) closeConfigModal();
       } else {
-        statusEl.textContent = "🎮 Aperte um botão";
-        statusEl.classList.remove('ativo');
-      }
-    }
-
-    let ultimoMov = 0, travaBtn = false;
-
-    window.addEventListener("gamepadconnected", () => setControleAtivo(true));
-    window.addEventListener("gamepaddisconnected", () => setControleAtivo(false));
-
-    function obterControleAtivo() {
-      if (!navigator.getGamepads) return null;
-      const lista = navigator.getGamepads();
-      for (let i = 0; i < lista.length; i++) {
-        if (lista[i]) return lista[i];
-      }
-      return null;
-    }
-
-    function lerControle() {
-      const gp = obterControleAtivo();
-      if (gp) {
-        const temSinal =
-          gp.buttons.some(b => b && b.pressed) ||
-          gp.axes.some(a => Math.abs(a) > 0.35);
-
-        if (temSinal) {
-          setControleAtivo(true);
+        if (now - lastPadMove > 170) {
+          if (pad.buttons[15]?.pressed || axX > 0.55 || hatRight) { applyFocus(focusIndex + 1, true); lastPadMove = now; }
+          else if (pad.buttons[14]?.pressed || axX < -0.55 || hatLeft) { applyFocus(focusIndex - 1, true); lastPadMove = now; }
+          else if (pad.buttons[13]?.pressed || axY > 0.55 || hatDown) { applyFocus(focusIndex + 2, true); lastPadMove = now; }
+          else if (pad.buttons[12]?.pressed || axY < -0.55 || hatUp) { applyFocus(focusIndex - 2, true); lastPadMove = now; }
         }
-
-        if (cards.length > 0) {
-          const agora = Date.now();
-          const direita = Boolean(gp.buttons[15]?.pressed) || (gp.axes[0] !== undefined && gp.axes[0] > 0.55);
-          const esquerda = Boolean(gp.buttons[14]?.pressed) || (gp.axes[0] !== undefined && gp.axes[0] < -0.55);
-          const confirmar = Boolean(gp.buttons[0]?.pressed);
-
-          if (agora - ultimoMov > 180) {
-            if (direita) { selecionar(atual + 1, true); ultimoMov = agora; }
-            else if (esquerda) { selecionar(atual - 1, true); ultimoMov = agora; }
-          }
-
-          if (confirmar && !travaBtn) {
-            travaBtn = true;
-            abrirJogo(atual);
-          } else if (!confirmar) {
-            travaBtn = false;
-          }
-        }
+        if (aPressed && !prevBtns[0]) items()[focusIndex]?.click();
+        if (bPressed && !prevBtns[1] && currentView === "library") setView("home");
+        if (yPressed && !prevBtns[3]) document.getElementById("btnSearch").click();
       }
-      requestAnimationFrame(lerControle);
+      prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
     }
 
-    document.addEventListener('keydown', (e) => {
-      if (cards.length === 0) return;
-      if (e.key === 'ArrowRight') selecionar(atual + 1, true);
-      if (e.key === 'ArrowLeft') selecionar(atual - 1, true);
-      if (e.key === 'Enter') abrirJogo(atual);
-    });
-
-    if (cards.length > 0) setTimeout(() => selecionar(0, false), 50);
-    requestAnimationFrame(lerControle);
+    renderCards();
+    applyFocus(focusIndex, false);
+    carregarRomsDaPasta();
+    requestAnimationFrame(pollController);
   </script>
 </body>
 </html>
