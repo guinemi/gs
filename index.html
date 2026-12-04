@@ -439,7 +439,6 @@
 
     .featured-card {
       height: 100%;
-      min-height: 76px;
       border-radius: 14px;
       background: var(--bg-tile);
       backdrop-filter: blur(8px);
@@ -488,86 +487,6 @@
       font-size: 12px;
       color: var(--text-secondary);
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
-
-    @media (max-width: 960px) {
-      .top-bar {
-        min-height: 42px;
-        padding: 6px 18px 2px 12px;
-      }
-
-      .status-chip {
-        padding: 4px 8px;
-        font-size: 12px;
-      }
-
-      .clock {
-        font-size: 13px;
-      }
-
-      .content-area {
-        padding: 4px 20px 42px 14px;
-      }
-
-      .section {
-        margin-bottom: 8px;
-      }
-
-      .section-title {
-        font-size: 13.5px;
-        margin-bottom: 5px;
-      }
-
-      .jump-row {
-        gap: 8px;
-        padding-right: 4px;
-      }
-
-      .jump-tile {
-        max-height: 112px;
-        aspect-ratio: auto;
-        height: 100%;
-        transform: scale(0.94);
-      }
-
-      .selectable:hover,
-      .selectable.is-focused {
-        transform: translateY(-2px) scale(0.98);
-      }
-
-      .featured-row {
-        gap: 14px;
-      }
-
-      .featured-card {
-        min-height: 92px;
-        border-radius: 14px;
-        padding: 12px 14px;
-      }
-
-      .featured-text strong {
-        font-size: 13.5px;
-      }
-
-      .featured-text span {
-        font-size: 11px;
-      }
-
-      .bottom-shortcuts {
-        bottom: 6px;
-        right: 18px;
-        font-size: 11px;
-      }
-    }
-
-    @media (max-height: 460px) {
-      .jump-tile {
-        max-height: 96px;
-      }
-
-      .featured-card {
-        min-height: 98px;
-      }
     }
 
     .library-head {
@@ -910,7 +829,7 @@
     const DESTAQUES = [
       {
         nome: "XBOX GAME STORE",
-        capa: "https://img.odcdn.com.br/wp-content/uploads/2026/11/XBOX-XBPX-1-1920x1080.jpg",
+        capa: "https://www.adrenaline.com.br/wp-content/uploads/2020/06/xbox_store_logo.jpg",
         link: "https://play.xbox.com/gallery/games"
       },
       {
@@ -1335,6 +1254,7 @@
       height: 100%;
       background: #05070b;
       overflow: hidden;
+      font-family: "Segoe UI", system-ui, sans-serif;
     }
     #game {
       width: 100vw;
@@ -1355,56 +1275,12 @@
     if (romSource) {
       window.EJS_gameUrl = romSource;
     }
-
-    function pauseEmulatorMedia() {
-      try {
-        if (window.EJS_emulator && typeof window.EJS_emulator.pause === "function") {
-          window.EJS_emulator.pause();
-        }
-      } catch (_) {}
-      try {
-        document.querySelectorAll("audio, video").forEach((m) => {
-          try {
-            m.pause();
-            m.muted = true;
-          } catch (_) {}
-        });
-      } catch (_) {}
-    }
-
-    window.addEventListener("pagehide", pauseEmulatorMedia);
-    window.addEventListener("beforeunload", pauseEmulatorMedia);
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        pauseEmulatorMedia();
-      } else {
-        wakeGamepadAndFocus();
-      }
-    });
-
-    function wakeGamepadAndFocus() {
-      try {
-        if (navigator.getGamepads) navigator.getGamepads();
-        window.focus();
+    window.addEventListener("load", () => {
+      setTimeout(() => {
         const c = document.querySelector("canvas");
-        if (c && typeof c.focus === "function") {
-          c.setAttribute("tabindex", "-1");
-          c.focus();
-        }
-      } catch (_) {}
-    }
-
-    window.addEventListener("gamepadconnected", wakeGamepadAndFocus);
-    window.addEventListener("pointerdown", wakeGamepadAndFocus);
-    window.addEventListener("keydown", wakeGamepadAndFocus, true);
-
-    const wakeInterval = setInterval(() => {
-      wakeGamepadAndFocus();
-      if (document.querySelector("canvas")) {
-        clearInterval(wakeInterval);
-      }
-    }, 500);
-    setTimeout(() => clearInterval(wakeInterval), 15000);
+        if (c && typeof c.focus === "function") c.focus();
+      }, 600);
+    });
   <\/script>
   <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
 </body>
@@ -1697,21 +1573,10 @@
       label.textContent = connected ? "Controle conectado" : "Sem controle";
     }
 
-    function syncGamepadsAuto() {
-      try {
-        const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
-        setControllerConnected(pads.length > 0);
-        return pads[0] || null;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    window.addEventListener("gamepadconnected", () => {
-      syncGamepadsAuto();
-    });
+    window.addEventListener("gamepadconnected", () => setControllerConnected(true));
     window.addEventListener("gamepaddisconnected", () => {
-      syncGamepadsAuto();
+      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+      setControllerConnected(pads.length > 0);
     });
 
     window.addEventListener("keydown", (e) => {
@@ -1744,46 +1609,69 @@
       }
     }, true);
 
+    // ===== CONTROLE (GAMEPAD) =====
     let lastPadMove = 0;
     let prevBtns = {};
+    let padWasConnected = null;
+
+    function getActivePad() {
+      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
+      return pads.find(p => p && p.connected) || null;
+    }
+
+    function near(a, b) { return Math.abs(a - b) < 0.1; }
+
     function pollController() {
-      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-      const pad = pads[0] || pads[1] || pads[2] || pads[3];
-      if (pad) {
-        setControllerConnected(true);
-        if (document.hasFocus()) {
-          const now = performance.now();
-          const axX = pad.axes[0] || 0;
-          const axY = pad.axes[1] || 0;
-
-          const aPressed = !!pad.buttons[0]?.pressed;
-          const bPressed = !!pad.buttons[1]?.pressed;
-          const yPressed = !!pad.buttons[3]?.pressed;
-
-          if (isConfigOpen()) {
-            if (bPressed && !prevBtns[1]) closeConfigModal();
-            prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
-          } else {
-            if (now - lastPadMove > 170) {
-              if (pad.buttons[15]?.pressed || axX > 0.55) { applyFocus(focusIndex + 1, true); lastPadMove = now; }
-              else if (pad.buttons[14]?.pressed || axX < -0.55) { applyFocus(focusIndex - 1, true); lastPadMove = now; }
-              else if (pad.buttons[13]?.pressed || axY > 0.55) { applyFocus(focusIndex + 2, true); lastPadMove = now; }
-              else if (pad.buttons[12]?.pressed || axY < -0.55) { applyFocus(focusIndex - 2, true); lastPadMove = now; }
-            }
-            if (aPressed && !prevBtns[0]) items()[focusIndex]?.click();
-            if (bPressed && !prevBtns[1] && currentView === "library") setView("home");
-            if (yPressed && !prevBtns[3]) document.getElementById("btnSearch").click();
-            prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
-          }
-        }
-      }
       requestAnimationFrame(pollController);
+
+      // só pausa se a aba estiver escondida (ex.: jogo aberto em outra aba)
+      if (document.visibilityState === "hidden") return;
+
+      const pad = getActivePad();
+      const connected = !!pad;
+      if (connected !== padWasConnected) {
+        padWasConnected = connected;
+        setControllerConnected(connected);
+      }
+      if (!pad) return;
+
+      const now = performance.now();
+      const axX = pad.axes[0] || 0;
+      const axY = pad.axes[1] || 0;
+
+      // direcional (hat) em controles fora do padrão Xbox (ex.: DInput)
+      let hatUp = false, hatDown = false, hatLeft = false, hatRight = false;
+      const hat = pad.axes[9];
+      if (pad.mapping !== "standard" && typeof hat === "number" && hat <= 1.01) {
+        hatUp = near(hat, -1) || near(hat, -0.714) || near(hat, 1);
+        hatRight = near(hat, -0.714) || near(hat, -0.428) || near(hat, -0.142);
+        hatDown = near(hat, -0.142) || near(hat, 0.142) || near(hat, 0.428);
+        hatLeft = near(hat, 0.428) || near(hat, 0.714) || near(hat, 1);
+      }
+
+      const aPressed = !!pad.buttons[0]?.pressed;
+      const bPressed = !!pad.buttons[1]?.pressed;
+      const yPressed = !!pad.buttons[3]?.pressed;
+
+      if (isConfigOpen()) {
+        if (bPressed && !prevBtns[1]) closeConfigModal();
+      } else {
+        if (now - lastPadMove > 170) {
+          if (pad.buttons[15]?.pressed || axX > 0.55 || hatRight) { applyFocus(focusIndex + 1, true); lastPadMove = now; }
+          else if (pad.buttons[14]?.pressed || axX < -0.55 || hatLeft) { applyFocus(focusIndex - 1, true); lastPadMove = now; }
+          else if (pad.buttons[13]?.pressed || axY > 0.55 || hatDown) { applyFocus(focusIndex + 2, true); lastPadMove = now; }
+          else if (pad.buttons[12]?.pressed || axY < -0.55 || hatUp) { applyFocus(focusIndex - 2, true); lastPadMove = now; }
+        }
+        if (aPressed && !prevBtns[0]) items()[focusIndex]?.click();
+        if (bPressed && !prevBtns[1] && currentView === "library") setView("home");
+        if (yPressed && !prevBtns[3]) document.getElementById("btnSearch").click();
+      }
+      prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
     }
 
     renderCards();
     applyFocus(focusIndex, false);
     carregarRomsDaPasta();
-    syncGamepadsAuto();
     requestAnimationFrame(pollController);
   </script>
 </body>
