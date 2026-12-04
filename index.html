@@ -829,7 +829,7 @@
     const DESTAQUES = [
       {
         nome: "XBOX GAME STORE",
-        capa: "https://www.adrenaline.com.br/wp-content/uploads/2020/06/xbox_store_logo.jpg",
+        capa: "https://img.odcdn.com.br/wp-content/uploads/2026/07/XBox-ChatGPT-1-1-1920x1080.png",
         link: "https://play.xbox.com/gallery/games"
       },
       {
@@ -1275,12 +1275,30 @@
     if (romSource) {
       window.EJS_gameUrl = romSource;
     }
-    window.addEventListener("load", () => {
-      setTimeout(() => {
+
+    function wakeGamepadAndFocus() {
+      try {
+        if (navigator.getGamepads) navigator.getGamepads();
+        window.focus();
         const c = document.querySelector("canvas");
-        if (c && typeof c.focus === "function") c.focus();
-      }, 600);
-    });
+        if (c && typeof c.focus === "function") {
+          c.setAttribute("tabindex", "-1");
+          c.focus();
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener("gamepadconnected", wakeGamepadAndFocus);
+    window.addEventListener("pointerdown", wakeGamepadAndFocus);
+    window.addEventListener("keydown", wakeGamepadAndFocus);
+
+    const wakeInterval = setInterval(() => {
+      wakeGamepadAndFocus();
+      if (document.querySelector("canvas")) {
+        clearInterval(wakeInterval);
+      }
+    }, 500);
+    setTimeout(() => clearInterval(wakeInterval), 15000);
   <\/script>
   <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
 </body>
@@ -1609,64 +1627,43 @@
       }
     }, true);
 
-    // ===== CONTROLE (GAMEPAD) =====
     let lastPadMove = 0;
     let prevBtns = {};
-    let padWasConnected = null;
-
-    function getActivePad() {
-      const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
-      return pads.find(p => p && p.connected) || null;
-    }
-
-    function near(a, b) { return Math.abs(a - b) < 0.1; }
-
     function pollController() {
-      requestAnimationFrame(pollController);
-
-      // só pausa se a aba estiver escondida (ex.: jogo aberto em outra aba)
-      if (document.visibilityState === "hidden") return;
-
-      const pad = getActivePad();
-      const connected = !!pad;
-      if (connected !== padWasConnected) {
-        padWasConnected = connected;
-        setControllerConnected(connected);
-      }
-      if (!pad) return;
-
-      const now = performance.now();
-      const axX = pad.axes[0] || 0;
-      const axY = pad.axes[1] || 0;
-
-      // direcional (hat) em controles fora do padrão Xbox (ex.: DInput)
-      let hatUp = false, hatDown = false, hatLeft = false, hatRight = false;
-      const hat = pad.axes[9];
-      if (pad.mapping !== "standard" && typeof hat === "number" && hat <= 1.01) {
-        hatUp = near(hat, -1) || near(hat, -0.714) || near(hat, 1);
-        hatRight = near(hat, -0.714) || near(hat, -0.428) || near(hat, -0.142);
-        hatDown = near(hat, -0.142) || near(hat, 0.142) || near(hat, 0.428);
-        hatLeft = near(hat, 0.428) || near(hat, 0.714) || near(hat, 1);
+      if (!document.hasFocus()) {
+        requestAnimationFrame(pollController);
+        return;
       }
 
-      const aPressed = !!pad.buttons[0]?.pressed;
-      const bPressed = !!pad.buttons[1]?.pressed;
-      const yPressed = !!pad.buttons[3]?.pressed;
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const pad = pads[0] || pads[1] || pads[2] || pads[3];
+      if (pad) {
+        setControllerConnected(true);
+        const now = performance.now();
+        const axX = pad.axes[0] || 0;
+        const axY = pad.axes[1] || 0;
 
-      if (isConfigOpen()) {
-        if (bPressed && !prevBtns[1]) closeConfigModal();
-      } else {
-        if (now - lastPadMove > 170) {
-          if (pad.buttons[15]?.pressed || axX > 0.55 || hatRight) { applyFocus(focusIndex + 1, true); lastPadMove = now; }
-          else if (pad.buttons[14]?.pressed || axX < -0.55 || hatLeft) { applyFocus(focusIndex - 1, true); lastPadMove = now; }
-          else if (pad.buttons[13]?.pressed || axY > 0.55 || hatDown) { applyFocus(focusIndex + 2, true); lastPadMove = now; }
-          else if (pad.buttons[12]?.pressed || axY < -0.55 || hatUp) { applyFocus(focusIndex - 2, true); lastPadMove = now; }
+        const aPressed = !!pad.buttons[0]?.pressed;
+        const bPressed = !!pad.buttons[1]?.pressed;
+        const yPressed = !!pad.buttons[3]?.pressed;
+
+        if (isConfigOpen()) {
+          if (bPressed && !prevBtns[1]) closeConfigModal();
+          prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
+        } else {
+          if (now - lastPadMove > 170) {
+            if (pad.buttons[15]?.pressed || axX > 0.55) { applyFocus(focusIndex + 1, true); lastPadMove = now; }
+            else if (pad.buttons[14]?.pressed || axX < -0.55) { applyFocus(focusIndex - 1, true); lastPadMove = now; }
+            else if (pad.buttons[13]?.pressed || axY > 0.55) { applyFocus(focusIndex + 2, true); lastPadMove = now; }
+            else if (pad.buttons[12]?.pressed || axY < -0.55) { applyFocus(focusIndex - 2, true); lastPadMove = now; }
+          }
+          if (aPressed && !prevBtns[0]) items()[focusIndex]?.click();
+          if (bPressed && !prevBtns[1] && currentView === "library") setView("home");
+          if (yPressed && !prevBtns[3]) document.getElementById("btnSearch").click();
+          prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
         }
-        if (aPressed && !prevBtns[0]) items()[focusIndex]?.click();
-        if (bPressed && !prevBtns[1] && currentView === "library") setView("home");
-        if (yPressed && !prevBtns[3]) document.getElementById("btnSearch").click();
       }
-      prevBtns = { 0: aPressed, 1: bPressed, 3: yPressed };
+      requestAnimationFrame(pollController);
     }
 
     renderCards();
