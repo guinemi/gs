@@ -1033,6 +1033,7 @@
     let currentView = "home";
     let focusIndex = 3;
     let mosaicOffset = 0;
+    let jumpGames = [];
     let hoveredHomeGame = null;
     let activeLaunchedGame = null;
     let launchStartMs = null;
@@ -1098,7 +1099,7 @@
       const jumpTiles = Array.from(jumpRow.querySelectorAll(".jump-tile.selectable"));
       const idx = jumpTiles.indexOf(currentEl);
       if (idx >= 0 && idx < 4) {
-        return JOGOS.slice(0, 4)[idx] || null;
+        return (jumpGames.length ? jumpGames : JOGOS.slice(0, 4))[idx] || null;
       }
       return null;
     }
@@ -1374,6 +1375,16 @@
       return melhor && melhorScore >= 0.4 ? melhor.url : "";
     }
 
+    function sortearJogosInicio() {
+      const base = JOGOS_LIB.length ? JOGOS_LIB : DESTAQUES;
+      const pool = [...base];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      jumpGames = pool.slice(0, 4);
+    }
+
     async function carregarJogosDoGitHub() {
       const sourceUrl = getRomSourceUrl();
       const coverFolder = getCoverFolder();
@@ -1381,6 +1392,7 @@
       if (!parsed) {
         JOGOS_LIB = [];
         JOGOS = [...DESTAQUES];
+        sortearJogosInicio();
         renderHome();
         if (currentView === "library") renderLibrary(searchInput.value);
         return;
@@ -1420,6 +1432,7 @@
         JOGOS = [...DESTAQUES];
       }
 
+      sortearJogosInicio();
       renderHome();
       if (currentView === "library") renderLibrary(searchInput.value);
     }
@@ -1653,7 +1666,7 @@
       featuredRow.innerHTML = "";
       hoveredHomeGame = null;
 
-      const firstFour = JOGOS.slice(0, 4);
+      const firstFour = jumpGames.length ? jumpGames : JOGOS.slice(0, 4);
       for (let i = 0; i < 4; i++) {
         const game = firstFour[i];
         const slot = document.createElement("div");
@@ -1819,6 +1832,8 @@
       libraryView.classList.add("hidden");
       searchInput.classList.add("hidden");
       railHome.classList.add("is-active");
+      sortearJogosInicio();
+      renderHome();
       rotacionarQuintaCapa();
       focusIndex = 3;
       updateFocus();
@@ -2207,6 +2222,15 @@
 
     window.addEventListener("gamepadconnected", () => setControllerConnected(true));
     window.addEventListener("gamepaddisconnected", () => setControllerConnected(!!getActivePad()));
+
+    function rechecarControle() {
+      setControllerConnected(!!getActivePad());
+    }
+    window.addEventListener("focus", rechecarControle);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") rechecarControle();
+    });
+    setInterval(rechecarControle, 1000);
 
     let lastPadMove = 0;
 
