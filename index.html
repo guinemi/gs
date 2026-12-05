@@ -1,1696 +1,345 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interface Portátil — Estilo Console</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+const map = getPlaytimeMap();
+      const val = Number(map[key] || 0);
+      return Number.isFinite(val) && val > 0 ? val : 0;
     }
 
-    :root {
-      --bg-outer: #0b0d12;
-      --bg-rail: rgba(13, 16, 22, 0.84);
-      --bg-tile: rgba(25, 29, 38, 0.82);
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --border-focus: #ffffff;
-      --accent-green: #22c55e;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: var(--bg-outer);
-      color: var(--text-primary);
-      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      overflow: hidden;
-      user-select: none;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    @keyframes bootFadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(12px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    @keyframes cardTapPulse {
-      0% { transform: scale(1.035); }
-      50% { transform: scale(0.975); }
-      100% { transform: scale(1.035); }
-    }
-
-    .screen-frame {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      position: relative;
-      filter: saturate(1.14);
-      background:
-        linear-gradient(180deg, rgba(12, 15, 21, 0.58) 0%, rgba(10, 12, 17, 0.78) 100%),
-        url("https://4kwallpapers.com/images/walls/thumbs_3t/13302.png") center center / cover no-repeat;
-    }
-
-    .side-rail {
-      width: 48px;
-      background: var(--bg-rail);
-      backdrop-filter: blur(12px);
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 12px 0;
-      gap: 8px;
-      flex-shrink: 0;
-      z-index: 2;
-    }
-
-    .rail-item {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 2px solid transparent;
-      background: rgba(255, 255, 255, 0.02);
-      color: #64748b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: default;
-      position: relative;
-      opacity: 0.55;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
-    }
-
-    .rail-item.selectable {
-      cursor: pointer;
-      opacity: 1;
-      color: #cbd5e1;
-    }
-
-    .rail-item svg {
-      width: 16px;
-      height: 16px;
-      fill: currentColor;
-    }
-
-    .rail-item.is-active {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .rail-item.is-active::before {
-      content: "";
-      position: absolute;
-      left: -8px;
-      top: 7px;
-      bottom: 7px;
-      width: 3px;
-      border-radius: 999px;
-      background: #ffffff;
-    }
-
-    .rail-dot-badge {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-green);
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
-    }
-
-    .rail-gap {
-      flex: 1;
-    }
-
-    .main-panel {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      position: relative;
-      height: 100%;
-      z-index: 2;
-    }
-
-    .top-bar {
-      min-height: 58px;
-      padding: 8px 34px 4px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      color: #f1f5f9;
-      flex-shrink: 0;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-    }
-
-    .top-nav-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .top-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 2px solid rgba(255, 255, 255, 0.08);
-      background: rgba(18, 22, 30, 0.55);
-      backdrop-filter: blur(8px);
-      color: #e2e8f0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 16px;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .top-btn svg {
-      width: 15px;
-      height: 15px;
-      fill: currentColor;
-    }
-
-    .lib-search-input {
-      background: rgba(15, 19, 27, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      outline: none;
-      width: 220px;
-      backdrop-filter: blur(8px);
-    }
-
-    .achievements-bar {
-      display: inline-flex;
-      align-items: center;
-      height: 34px;
-      gap: 14px;
-      padding: 0 18px;
-      border-radius: 999px;
-      background: rgba(15, 19, 27, 0.72);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f8fafc;
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    .ach-stat {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      color: #f8fafc;
-    }
-
-    .ach-icon {
-      width: 16px;
-      height: 16px;
-      fill: #facc15;
-      flex-shrink: 0;
-    }
-
-    .ach-sep {
-      width: 1px;
-      height: 14px;
-      background: rgba(255, 255, 255, 0.18);
-      flex-shrink: 0;
-    }
-
-    .top-status-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .status-chip {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 34px;
-      gap: 6px;
-      padding: 0 12px;
-      border-radius: 999px;
-      background: rgba(15, 19, 27, 0.72);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f8fafc;
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1;
-    }
-
-    .sys-icon {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-      display: block;
-    }
-
-    .battery-icon {
-      width: 19px;
-      height: 16px;
-      flex-shrink: 0;
-      display: block;
-    }
-
-    .status-chip.is-offline .sys-icon {
-      opacity: 0.4;
-    }
-
-    .controller-chip {
-      border-color: rgba(148, 163, 184, 0.28);
-      color: #e2e8f0;
-      padding: 0 12px;
-      gap: 6px;
-    }
-
-    .controller-led {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #475569;
-      transition: background 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .controller-chip.is-connected {
-      background: rgba(20, 83, 45, 0.55);
-      border-color: rgba(74, 222, 128, 0.65);
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
-    }
-
-    .controller-chip.is-connected .controller-led {
-      background: #22c55e;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.95);
-    }
-
-    .clock {
-      font-size: 14px;
-      font-weight: 700;
-      color: #ffffff;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-    }
-
-    .content-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 6px 38px 34px 20px;
-      min-height: 0;
-      overflow-y: auto;
-    }
-
-    #homeView, #libraryView {
-      flex: 1;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .section {
-      margin-bottom: 14px;
-      animation: bootFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .section.section-featured-grow {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      margin-bottom: 0;
-      min-height: 165px;
-      animation-delay: 0.08s;
-    }
-
-    .section-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: #f8fafc;
-      margin-bottom: 8px;
-      letter-spacing: -0.01em;
-      flex-shrink: 0;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-    }
-
-    .jump-row {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 4px;
-      padding-right: 0;
-      align-items: start;
-    }
-
-    .jump-slot {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0;
-      min-width: 0;
-    }
-
-    .jump-tile {
-      width: 100%;
-      aspect-ratio: 0.92 / 1;
-      transform: scale(0.70);
-      transform-origin: center;
-      border-radius: 12px;
-      background: var(--bg-tile);
-      backdrop-filter: blur(8px);
-      border: 2px solid rgba(255, 255, 255, 0.1);
-      position: relative;
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-end;
-      padding: 8px 10px;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
-    }
-
-    .jump-below-label {
-      margin-top: -16px;
-      max-width: 88%;
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.25;
-      color: #ffffff;
-      text-align: center;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.98);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      pointer-events: none;
-      position: relative;
-      z-index: 3;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
-    }
-
-    .jump-slot:has(.jump-tile.selectable:hover) .jump-below-label,
-    .jump-slot:has(.jump-tile.selectable.is-focused) .jump-below-label {
-      transform: translateY(3px) scale(1.05);
-    }
-
-    .tile-cover {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
-    }
-
-    .tile-auto-art {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 10px 28px;
-      text-align: center;
-      background:
-        radial-gradient(circle at 25% 20%, rgba(56, 189, 248, 0.22), transparent 55%),
-        linear-gradient(155deg, rgba(24, 32, 48, 0.96), rgba(10, 14, 23, 0.98));
-    }
-
-    .tile-auto-art.is-psx {
-      background:
-        radial-gradient(circle at 75% 20%, rgba(168, 85, 247, 0.24), transparent 55%),
-        linear-gradient(155deg, rgba(30, 24, 52, 0.96), rgba(12, 11, 24, 0.98));
-    }
-
-    .tile-sys-tag {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(34, 197, 94, 0.18);
-      border: 1px solid rgba(74, 222, 128, 0.55);
-      color: #86efac;
-    }
-
-    .tile-auto-title {
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.25;
-      color: #f1f5f9;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .tile-shade {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(15, 18, 24, 0.08) 30%, rgba(10, 12, 17, 0.9) 100%);
-    }
-
-    .tile-caption {
-      position: relative;
-      z-index: 2;
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.2;
-      color: #ffffff;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .mosaic-tile {
-      background: rgba(16, 19, 26, 0.62);
-      backdrop-filter: blur(8px);
-      padding: 6px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: 5px;
-    }
-
-    .mosaic-cell {
-      width: 100%;
-      height: 100%;
-      min-width: 0;
-      min-height: 0;
-      border-radius: 8px;
-      background: rgba(18, 21, 28, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-    }
-
-    .mosaic-cell.is-rotating {
-      opacity: 0.45;
-    }
-
-    .mosaic-cell img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .featured-row {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-      min-height: 145px;
-      align-items: stretch;
-    }
-
-    .featured-card {
-      height: 100%;
-      min-height: 145px;
-      border-radius: 14px;
-      background: var(--bg-tile);
-      backdrop-filter: blur(8px);
-      border: 2px solid rgba(255, 255, 255, 0.1);
-      position: relative;
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-end;
-      padding: 18px 20px;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
-    }
-
-    .feat-cover {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .feat-wallpaper-layer {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0;
-      transform: scale(1.07);
-      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-    }
-
-    .feat-wallpaper-layer.is-active {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .feat-shade {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(15, 18, 24, 0.18) 0%, rgba(10, 12, 17, 0.9) 100%);
-    }
-
-    .featured-text {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .featured-text strong {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #ffffff;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-    }
-
-    .featured-text span {
-      font-size: 12px;
-      color: var(--text-secondary);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
-
-    .library-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      animation: bootFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .library-count {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      background: rgba(15, 19, 27, 0.65);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .library-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 18px;
-      padding-right: 8px;
-      animation: bootFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .lib-card {
-      aspect-ratio: 1 / 1;
-      border-radius: 12px;
-      background: var(--bg-tile);
-      backdrop-filter: blur(8px);
-      border: 2px solid rgba(255, 255, 255, 0.1);
-      position: relative;
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-end;
-      padding: 10px;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .empty-library {
-      color: var(--text-secondary);
-      font-size: 13.5px;
-      padding: 24px 0;
-    }
-
-    .jump-tile.selectable:hover,
-    .jump-tile.selectable.is-focused {
-      border-color: var(--border-focus);
-      transform: translateY(-3px) scale(0.74);
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 14px 28px rgba(0, 0, 0, 0.75);
-      z-index: 5;
-    }
-
-    .selectable:hover,
-    .selectable.is-focused {
-      border-color: var(--border-focus);
-      transform: translateY(-4px) scale(1.035);
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 14px 28px rgba(0, 0, 0, 0.75);
-      z-index: 5;
-    }
-
-    .featured-card.selectable:hover,
-    .featured-card.selectable.is-focused,
-    .lib-card.selectable:hover,
-    .lib-card.selectable.is-focused {
-      transform: translateY(3px) scale(1.015);
-    }
-
-    .selectable:hover .tile-cover,
-    .selectable.is-focused .tile-cover {
-      transform: scale(1.08);
-    }
-
-    .selectable:hover .tile-caption,
-    .selectable.is-focused .tile-caption {
-      transform: translateX(3px);
-    }
-
-    .selectable:hover .mosaic-cell,
-    .selectable.is-focused .mosaic-cell {
-      transform: scale(1.04);
-    }
-
-    .selectable:hover .feat-cover,
-    .selectable.is-focused .feat-cover {
-      transform: scale(1.06);
-    }
-
-    .selectable:hover .feat-wallpaper-layer.is-active,
-    .selectable.is-focused .feat-wallpaper-layer.is-active {
-      transform: scale(1.06);
-    }
-
-    .selectable:hover .featured-text,
-    .selectable.is-focused .featured-text {
-      transform: translateX(4px);
-    }
-
-    .selectable.is-tapped {
-      animation: cardTapPulse 0.22s ease;
-    }
-
-    .cfg-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(7, 9, 14, 0.78);
-      backdrop-filter: blur(8px);
-      z-index: 45;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .cfg-card {
-      width: 100%;
-      max-width: 480px;
-      background: rgba(16, 20, 29, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      padding: 20px 22px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .cfg-card h3 {
-      font-size: 16px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .cfg-card p {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      line-height: 1.45;
-    }
-
-    .cfg-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #e2e8f0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .cfg-input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(9, 12, 18, 0.9);
-      color: #ffffff;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .cfg-input:focus {
-      border-color: #ffffff;
-    }
-
-    .cfg-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 4px;
-    }
-
-    .cfg-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(25, 31, 44, 0.9);
-      color: #f8fafc;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .cfg-btn.primary {
-      background: #22c55e;
-      border-color: #22c55e;
-      color: #07120a;
-    }
-
-    .bottom-shortcuts {
-      position: absolute;
-      right: 28px;
-      bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-size: 12px;
-      font-weight: 500;
-      color: #e2e8f0;
-      pointer-events: none;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
-
-    .shortcut {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .key-circle {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #f8fafc;
-      color: #0f172a;
-      font-size: 10px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-    }
-  </style>
-</head>
-<body>
-  <div class="screen-frame">
-    <aside class="side-rail" aria-label="Menu lateral">
-      <button id="railHome" class="rail-item selectable is-active" title="Início">
-        <svg viewBox="0 0 24 24"><path d="M12 3.2 3 10.7V20h6v-6h6v6h6v-9.3l-9-7.5Z"/></svg>
-      </button>
-      <button id="railConfig" class="rail-item selectable" title="Configurações — Repositório / Pasta das ROMs">
-        <svg viewBox="0 0 24 24"><path d="M19.1 12.9a7.6 7.6 0 0 0 0-1.8l2.1-1.6-2-3.5-2.5 1a7.8 7.8 0 0 0-1.5-.9L14.8 3h-3.6l-.4 2.5a7.8 7.8 0 0 0-1.5.9l-2.5-1-2 3.5 2.1 1.6a7.6 7.6 0 0 0 0 1.8l-2.1 1.6 2 3.5 2.5-1c.5.4 1 .7 1.5.9l.4 2.5h3.6l.4-2.5c.5-.2 1-.5 1.5-.9l2.5 1 2-3.5-2.1-1.6ZM12 15.2A3.2 3.2 0 1 1 15.2 12 3.2 3.2 0 0 1 12 15.2Z"/></svg>
-      </button>
-      <button class="rail-item" title="Nuvem" aria-disabled="true">
-        <svg viewBox="0 0 24 24"><path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.7 8.4 4 4 0 0 0 6.5 19Z"/></svg>
-      </button>
-      <button class="rail-item" title="Loja" aria-disabled="true">
-        <svg viewBox="0 0 24 24"><path d="M7 7V6a5 5 0 0 1 10 0v1h3v13H4V7h3Zm2 0h6V6a3 3 0 0 0-6 0v1Z"/></svg>
-      </button>
-      <button class="rail-item" title="Perfil" aria-disabled="true">
-        <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>
-      </button>
-
-      <div class="rail-gap"></div>
-
-      <button class="rail-item" title="Atualizações" aria-disabled="true">
-        <span class="rail-dot-badge"></span>
-        <svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-14 0v5l-2 2v1h18v-1l-2-2Z"/></svg>
-      </button>
-      <button class="rail-item" title="Mais" aria-disabled="true">
-        <svg viewBox="0 0 24 24"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 19h14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </aside>
-
-    <div class="main-panel">
-      <header class="top-bar">
-        <div class="top-nav-group">
-          <button id="btnBack" class="top-btn selectable" title="Voltar">‹</button>
-          <button id="btnSearch" class="top-btn selectable" title="Pesquisar">
-            <svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.24 4.25-1.41 1.41-4.25-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
-          </button>
-          <input type="text" id="searchInput" class="lib-search-input hidden" placeholder="Buscar na Game Library..." />
-        </div>
-
-        <div id="achievementsBar" class="achievements-bar" aria-label="Conquistas e tempo de jogo">
-          <span class="ach-stat" title="Conquistas">
-            <svg class="ach-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M18 4h-1V3H7v1H6a2 2 0 0 0-2 2v2a4 4 0 0 0 3.2 3.92A5.01 5.01 0 0 0 11 15.9V18H8v2h8v-2h-3v-2.1a5.01 5.01 0 0 0 3.8-3.98A4 4 0 0 0 20 8V6a2 2 0 0 0-2-2ZM6 8V6h1v3.83A2 2 0 0 1 6 8Zm12 0a2 2 0 0 1-1 1.83V6h1v2Z"/>
-            </svg>
-            <span id="achTrophies">0/0</span>
-          </span>
-          <span class="ach-sep"></span>
-          <span id="achPlaytime" class="ach-stat" title="Tempo jogado neste jogo">0.0h</span>
-          <span class="ach-sep"></span>
-          <span id="achPoints" class="ach-stat" title="Pontos">0 pts</span>
-        </div>
-
-        <div class="top-status-group">
-          <div id="controllerStatus" class="status-chip controller-chip" title="Controle">
-            <svg class="sys-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M6.8 6.5h10.4a4.8 4.8 0 0 1 4.73 5.56l-.68 4.4A2.5 2.5 0 0 1 16.5 18l-2.3-2.3h-4.4L7.5 18a2.5 2.5 0 0 1-4.75-1.54l-.68-4.4A4.8 4.8 0 0 1 6.8 6.5Zm1.7 3.2v1.6H6.9v1.6h1.6v1.6h1.6v-1.6h1.6v-1.6h-1.6V9.7H8.5Zm7.8 2.4a1.15 1.15 0 1 0 0-2.3 1.15 1.15 0 0 0 0 2.3Zm2.2-1.9a1.15 1.15 0 1 0-2.3 0 1.15 1.15 0 0 0 2.3 0Z"/>
-            </svg>
-            <span id="controllerLed" class="controller-led" aria-hidden="true"></span>
-          </div>
-
-          <div id="netStatus" class="status-chip" title="Internet">
-            <svg class="sys-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M2.2 8.6a15 15 0 0 1 19.6 0"/>
-              <path d="M5.7 12.3a10 10 0 0 1 12.6 0"/>
-              <path d="M9.2 16a5 5 0 0 1 5.6 0"/>
-              <circle cx="12" cy="19.3" r="1.25" fill="currentColor" stroke="none"/>
-            </svg>
-          </div>
-
-          <div id="batteryStatus" class="status-chip" title="Bateria">
-            <svg class="battery-icon" viewBox="0 0 22 14" fill="none" aria-hidden="true">
-              <rect x="1" y="2" width="17.5" height="10" rx="2.4" stroke="currentColor" stroke-width="1.6"/>
-              <path d="M20.3 5.2v3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-              <rect id="batteryFill" x="2.8" y="3.8" width="13.9" height="6.4" rx="1.1" fill="#f8fafc"/>
-            </svg>
-          </div>
-
-          <div class="status-chip">
-            <span id="clock" class="clock">7:10 AM</span>
-          </div>
-        </div>
-      </header>
-
-      <main class="content-area">
-        <div id="homeView">
-          <section class="section">
-            <h2 class="section-title">Jump back in</h2>
-            <div id="jumpRow" class="jump-row"></div>
-          </section>
-
-          <section class="section section-featured-grow">
-            <h2 class="section-title">Featured</h2>
-            <div id="featuredRow" class="featured-row"></div>
-          </section>
-        </div>
-
-        <div id="libraryView" class="hidden">
-          <div class="library-head">
-            <h2 class="section-title" style="margin-bottom: 0;">Game Library</h2>
-            <span id="libraryCount" class="library-count">0 itens</span>
-          </div>
-          <div id="libraryGrid" class="library-grid"></div>
-          <p id="emptyLibrary" class="empty-library hidden">Nenhum jogo encontrado.</p>
-        </div>
-      </main>
-
-      <div class="bottom-shortcuts">
-        <span class="shortcut"><i class="key-circle">B</i> Back</span>
-        <span class="shortcut"><i class="key-circle">Y</i> Search</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal de Configurações: Repositório / Pasta das ROMs e Capas -->
-  <div id="configModal" class="cfg-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
-    <div class="cfg-card">
-      <h3 id="cfgTitle">Repositório / Pastas de ROMs e Capas</h3>
-      <p>Informe o repositório ou pasta das ROMs no GitHub e o nome da pasta ou arquivo de capas no mesmo repositório (padrão: <code>capas</code>).</p>
-      <label class="cfg-label">
-        Link do repositório ou pasta das ROMs no GitHub
-        <input type="text" id="romHostInput" class="cfg-input" placeholder="https://github.com/guinemi/ROMS-PS1-GBA" />
-      </label>
-      <label class="cfg-label">
-        Pasta ou arquivo de capas no mesmo repositório
-        <input type="text" id="coverFolderInput" class="cfg-input" placeholder="capas" />
-      </label>
-      <div class="cfg-actions">
-        <button id="btnCancelConfig" class="cfg-btn">Cancelar</button>
-        <button id="btnSaveConfig" class="cfg-btn primary">Salvar e carregar</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const PASTA_ROMS_GITHUB = "https://github.com/guinemi/ROMS-PS1-GBA";
-    const PASTA_CAPAS_PADRAO = "capas";
-
-    const XBOX_WALLPAPERS = [
-      "https://xboxwire.thesourcemediaassets.com/sites/8/2026/12/FY26-Social-FPD_12-3-2026_1920x1080-b4f2f8c938b320f21cf2.jpg",
-      "https://xboxwire.thesourcemediaassets.com/sites/8/2026/06/XBOX_GamePass_Announcement_16x9_06.16.2026_PT-BR-1512c80905b21cb902c1.jpg",
-      "https://criticalhits.com.br/wp-content/uploads/2023/03/xbox-game-pass-02.jpg",
-      "https://xboxwire.thesourcemediaassets.com/sites/8/2026/06/HERO-792e4ff38fced0e3db23.jpg",
-      "https://f.i.uol.com.br/fotografia/2024/06/10/17180345126667205029890_1718034512_3x2_rt.jpg",
-      "https://img.odcdn.com.br/wp-content/uploads/2026/07/XBox-ChatGPT-1920x1080.png"
-    ];
-
-    const GFN_WALLPAPERS = [
-      "https://sm.ign.com/ign_in/screenshot/default/nvidia-geforce-now_ykaj.jpg",
-      "https://s2-techtudo.glbimg.com/5AQBNW9b2dVnZ0zM0jQgwyEl8E0=/0x0:1458x812/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2021/X/H/UMXGu2TMA3dxfsBbGuvg/geforce-now-jogos.jpg",
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSSjKF2dvIM6O_TtbrSHeApBbvLyF1ygAg6AfsIjS2NoJj3Vybgz3daX60&s=10",
-      "https://www.acidadeon.com/tudoep/wp-content/uploads/sites/10/2026/08/unnamed-2026-08-06T153121.172.jpg",
-      "https://s2-techtudo.glbimg.com/ktMT9FlsjwBiZty48LvcN4icnGU=/0x0:1200x675/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2026/K/l/aF89D5RvCXTKXztw1cNA/geforce-now-10-jogos.jpg",
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7SrzqgFyjbbv1DKUWAh0t9EjsLdhBOJxRvGKsNrdAL4r_jeMX_AV5FmhI&s=10",
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXxByDqrzaX_AIZrigbik03Lvo3hQIKGYalYmkVrhjNMcd0Q8ATHQOPKs&s=10",
-      "https://cdn.mos.cms.futurecdn.net/uvkW9YeGk7Dhuc5VnUCPkW.png",
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7dNYcJXGpnZmmg80CImEl1KXS5kibqe8igzPnoDailI_Rq1qzUYztQZc&s=10"
-    ];
-
-    const DESTAQUES = [
-      {
-        nome: "XBOX GAME STORE",
-        capa: XBOX_WALLPAPERS[0],
-        wallpapers: XBOX_WALLPAPERS,
-        link: "https://play.xbox.com/gallery/games"
-      },
-      {
-        nome: "GEFORCE NOW STORE",
-        capa: GFN_WALLPAPERS[0],
-        wallpapers: GFN_WALLPAPERS,
-        link: "https://play.geforcenow.com/mall/#/layout/games/gameSectionGrid"
-      }
-    ];
-
-    const EXTENSOES_ROM = ["gba", "zip", "chd", "pbp", "iso", "bin", "cue"];
-    const EXTENSOES_CAPA_IMG = ["png", "jpg", "jpeg", "webp", "gif"];
-    const ROM_SOURCE_STORAGE_KEY = "portable_ui_github_rom_source_v1";
-    const COVER_FOLDER_STORAGE_KEY = "portable_ui_github_cover_folder_v1";
-    const PLAYTIME_STORAGE_KEY = "portable_ui_game_playtime_seconds_v1";
-
-    let JOGOS_LIB = [];
-    let JOGOS = [...DESTAQUES];
-
-    const jumpRow = document.getElementById("jumpRow");
-    const featuredRow = document.getElementById("featuredRow");
-    const libraryGrid = document.getElementById("libraryGrid");
-    const libraryCount = document.getElementById("libraryCount");
-    const emptyLibrary = document.getElementById("emptyLibrary");
-    const homeView = document.getElementById("homeView");
-    const libraryView = document.getElementById("libraryView");
-    const searchInput = document.getElementById("searchInput");
-    const btnBack = document.getElementById("btnBack");
-    const btnSearch = document.getElementById("btnSearch");
-
-    const achievementsBar = document.getElementById("achievementsBar");
-    const achTrophies = document.getElementById("achTrophies");
-    const achPlaytime = document.getElementById("achPlaytime");
-    const achPoints = document.getElementById("achPoints");
-
-    const railHome = document.getElementById("railHome");
-    const railConfig = document.getElementById("railConfig");
-    const configModal = document.getElementById("configModal");
-    const romHostInput = document.getElementById("romHostInput");
-    const coverFolderInput = document.getElementById("coverFolderInput");
-    const btnCancelConfig = document.getElementById("btnCancelConfig");
-    const btnSaveConfig = document.getElementById("btnSaveConfig");
-
-    let currentView = "home";
-    let focusIndex = 3;
-    let mosaicOffset = 0;
-    let hoveredHomeGame = null;
-    let activeLaunchedGame = null;
-    let launchStartMs = null;
-
-    const featuredSlideshowState = new WeakMap();
-
-    function getPlaytimeMap() {
-      try {
-        const raw = localStorage.getItem(PLAYTIME_STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return parsed && typeof parsed === "object" ? parsed : {};
-      } catch (_) {
-        return {};
-      }
-    }
-
-    function savePlaytimeMap(map) {
-      try {
-        localStorage.setItem(PLAYTIME_STORAGE_KEY, JSON.stringify(map));
-      } catch (_) {}
-    }
-
-    function getGameKey(game) {
-      if (!game) return "";
-      return (game.link || game.nome || "").trim().toLowerCase();
-    }
-
-    function getGamePlaytimeSeconds(game) {
+    function addGamePlaytimeSeconds(game, deltaSec) {
       const key = getGameKey(game);
-      if (!key) return 0;
+      if (!key || !Number.isFinite(deltaSec) || deltaSec <= 0) return;
       const map = getPlaytimeMap();
-      let total = Number(map[key] || 0);
-      if (activeLaunchedGame && launchStartMs && getGameKey(activeLaunchedGame) === key) {
-        total += Math.max(0, Math.floor((Date.now() - launchStartMs) / 1000));
+      map[key] = getGamePlaytimeSeconds(game) + deltaSec;
+      savePlaytimeMap(map);
+    }
+
+    function getLivePlaytimeSeconds(game) {
+      if (!game) return 0;
+      let total = getGamePlaytimeSeconds(game);
+      if (activeLaunchedGame && launchStartMs && getGameKey(activeLaunchedGame) === getGameKey(game)) {
+        total += Math.max(0, (Date.now() - launchStartMs) / 1000);
       }
       return total;
     }
 
-    function commitActivePlaytime() {
-      if (!activeLaunchedGame || !launchStartMs) return;
-      const elapsedSec = Math.max(0, Math.floor((Date.now() - launchStartMs) / 1000));
-      launchStartMs = Date.now();
-      if (elapsedSec <= 0) return;
-
-      const key = getGameKey(activeLaunchedGame);
-      if (!key) return;
-      const map = getPlaytimeMap();
-      map[key] = Number(map[key] || 0) + elapsedSec;
-      savePlaytimeMap(map);
-    }
-
-    function formatHours(seconds) {
-      const hours = Math.max(0, Number(seconds || 0)) / 3600;
-      return `${hours.toFixed(1)}h`;
-    }
-
-    function getInspectedHomeGame() {
-      if (currentView !== "home" || isConfigOpen()) return null;
+    function getDisplayGameForHud() {
       if (hoveredHomeGame) return hoveredHomeGame;
-      const items = getSelectableItems();
-      const currentEl = items[focusIndex];
-      if (!currentEl) return null;
-      const jumpTiles = Array.from(jumpRow.querySelectorAll(".jump-tile.selectable"));
-      const idx = jumpTiles.indexOf(currentEl);
-      if (idx >= 0 && idx < 4) {
-        return JOGOS.slice(0, 4)[idx] || null;
+      const jumpSlots = Array.from(jumpRow.querySelectorAll(".jump-tile.selectable"));
+      const focusedJump = jumpSlots.find((el) => el.classList.contains("is-focused"));
+      if (focusedJump && focusedJump._gameData) return focusedJump._gameData;
+      if (activeLaunchedGame) return activeLaunchedGame;
+      return JOGOS_LIB[0] || DESTAQUES[0] || null;
+    }
+
+    function updateAchievementsHud() {
+      const targetGame = getDisplayGameForHud();
+      const secs = getLivePlaytimeSeconds(targetGame);
+      const hours = (secs / 3600).toFixed(1);
+      if (achPlaytime) {
+        achPlaytime.textContent = `${hours}h`;
       }
-      return null;
+      const unlocked = Math.min(20, Math.floor(secs / 600));
+      const pts = unlocked * 25;
+      if (achTrophies) achTrophies.textContent = `${unlocked}/20`;
+      if (achPoints) achPoints.textContent = `${pts} pts`;
     }
 
-    function updateAchievementsBar() {
-      if (!achievementsBar) return;
-      const showBar = currentView === "home";
-      achievementsBar.classList.toggle("hidden", !showBar);
-      if (!showBar) return;
-
-      const game = getInspectedHomeGame();
-      const sec = game ? getGamePlaytimeSeconds(game) : 0;
-      achTrophies.textContent = "0/0";
-      achPlaytime.textContent = formatHours(sec);
-      achPoints.textContent = "0 pts";
-    }
-
-    function isConfigOpen() {
-      return !configModal.classList.contains("hidden");
-    }
-
-    function getRomSourceUrl() {
-      try {
-        return (localStorage.getItem(ROM_SOURCE_STORAGE_KEY) || PASTA_ROMS_GITHUB).trim();
-      } catch (_) {
-        return PASTA_ROMS_GITHUB;
-      }
-    }
-
-    function setRomSourceUrl(url) {
-      try {
-        const clean = (url || "").trim();
-        if (clean) {
-          localStorage.setItem(ROM_SOURCE_STORAGE_KEY, clean);
-        } else {
-          localStorage.removeItem(ROM_SOURCE_STORAGE_KEY);
-        }
-      } catch (_) {}
-    }
-
-    function getCoverFolder() {
-      try {
-        return (localStorage.getItem(COVER_FOLDER_STORAGE_KEY) || PASTA_CAPAS_PADRAO)
-          .trim()
-          .replace(/^\/+|\/+$/g, "");
-      } catch (_) {
-        return PASTA_CAPAS_PADRAO;
-      }
-    }
-
-    function setCoverFolder(folder) {
-      try {
-        const clean = (folder || "").trim().replace(/^\/+|\/+$/g, "");
-        if (clean) {
-          localStorage.setItem(COVER_FOLDER_STORAGE_KEY, clean);
-        } else {
-          localStorage.removeItem(COVER_FOLDER_STORAGE_KEY);
-        }
-      } catch (_) {}
-    }
-
-    function parseGitHubFolder(inputUrl) {
-      const clean = (inputUrl || "").trim().replace(/\/+$/, "");
+    function parseGithubUrl(rawUrl) {
+      const clean = (rawUrl || "").trim();
       if (!clean) return null;
-
-      let m = clean.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:tree|blob)\/([^/]+)\/(.+)$/i);
-      if (m) {
-        return { owner: m[1], repo: m[2], ref: m[3], path: decodeURIComponent(m[4]) };
-      }
-
-      m = clean.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)(?:\/tree\/([^/]+))?$/i);
-      if (m) {
-        return { owner: m[1], repo: m[2], ref: m[3] || "main", path: "" };
-      }
-
-      m = clean.match(/^https?:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)\/(.+)$/i);
-      if (m) {
-        const parts = decodeURIComponent(m[4]).split("/");
-        parts.pop();
-        return { owner: m[1], repo: m[2], ref: m[3], path: parts.join("/") };
-      }
-
-      m = clean.match(/^([^/\s]+)\/([^/\s]+)$/);
-      if (m) {
-        return { owner: m[1], repo: m[2], ref: "main", path: "" };
-      }
-
-      return null;
+      const m = clean.match(/^https?:\/\/github\.com\/([^/]+)\/([^/?#]+)(?:\/(?:tree|blob)\/([^/?#]+)(?:\/(.*))?)?/i);
+      if (!m) return null;
+      const owner = m[1];
+      const repo = m[2].replace(/\.git$/i, "");
+      const branch = m[3] || "main";
+      const subPath = (m[4] || "").replace(/^\/+|\/+$/g, "");
+      return { owner, repo, branch, subPath };
     }
 
-    function normalizeKey(str) {
-      return (str || "")
-        .replace(/\.[^.]+$/, "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, " ")
-        .trim();
+    function toRawGithubUrl(owner, repo, branch, filePath) {
+      const cleanPath = filePath.replace(/^\/+/, "");
+      return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${cleanPath}`;
     }
 
-    const STOPWORDS_CAPA = new Set([
-      "version", "ver", "the", "and", "of", "usa", "eur", "europe", "japan", "world",
-      "lsa", "rev", "v1", "v2", "v3", "image", "jpg", "jpeg", "png", "webp"
-    ]);
-
-    function tokensRelevantes(str) {
-      return normalizeKey(str)
-        .split(/\s+/)
-        .map(t => t.replace(/([a-z]{3,})s\b/g, "$1"))
-        .filter(t => t && t.length >= 2 && !STOPWORDS_CAPA.has(t) && !/^\d+(\.\d+)?$/.test(t));
+    function detectarConsolePelaExtensao(filename) {
+      const ext = (filename.split(".").pop() || "").toLowerCase();
+      if (ext === "gba") return { core: "gba", tag: "GBA" };
+      if (ext === "chd" || ext === "pbp" || ext === "iso" || ext === "bin" || ext === "cue") {
+        return { core: "psx", tag: "PSX" };
+      }
+      return { core: "gba", tag: "ROM" };
     }
 
-    function formatGameTitle(filename) {
-      const withoutExt = filename.replace(/\.[^.]+$/, "");
-      const cleaned = withoutExt
-        .replace(/\(.*?\)|\[.*?\]/g, " ")
+    function formatarNomeRom(filename) {
+      return filename
+        .replace(/\.[^/.]+$/, "")
         .replace(/[_-]+/g, " ")
         .replace(/\s+/g, " ")
-        .trim();
-      return cleaned || withoutExt;
+        .trim()
+        .toUpperCase();
     }
 
-    function detectSystem(filename) {
-      const ext = filename.split(".").pop().toLowerCase();
-      return ["chd", "cue", "bin", "iso", "pbp"].includes(ext) ? "psx" : "gba";
+    function criarArtAutomatica(nome, tag, isPsx) {
+      const box = document.createElement("div");
+      box.className = "tile-auto-art" + (isPsx ? " is-psx" : "");
+
+      const badge = document.createElement("span");
+      badge.className = "tile-sys-tag";
+      badge.textContent = tag;
+
+      const title = document.createElement("span");
+      title.className = "tile-auto-title";
+      title.textContent = nome;
+
+      box.appendChild(badge);
+      box.appendChild(title);
+      return box;
     }
 
-    async function listarConteudoGitHub(owner, repo, ref, subPath) {
-      const encodedPath = subPath
-        ? `/${encodeURIComponent(subPath).replace(/%2F/g, "/")}`
-        : "";
-      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents${encodedPath}?ref=${encodeURIComponent(ref)}`;
-      const res = await fetch(apiUrl);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    }
+    function abrirPlayerEmulador(game) {
+      if (!game || !game.romUrl) return;
+      if (activeLaunchedGame && launchStartMs) {
+        addGamePlaytimeSeconds(activeLaunchedGame, (Date.now() - launchStartMs) / 1000);
+      }
+      activeLaunchedGame = game;
+      launchStartMs = Date.now();
+      updateAchievementsHud();
 
-    function registrarEntradaCapa(listaCapas, rotulo, imgUrl) {
-      if (!imgUrl) return;
-      const tokens = tokensRelevantes(rotulo);
-      listaCapas.push({
-        rotulo,
-        chave: normalizeKey(rotulo),
-        tokens,
-        url: imgUrl
-      });
-    }
+      let overlay = document.getElementById("emuOverlay");
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "emuOverlay";
+        overlay.style.cssText = `
+          position:fixed;inset:0;z-index:80;background:#07090e;
+          display:flex;flex-direction:column;
+        `;
 
-    function extrairParesDoTexto(texto, nomeArquivo) {
-      const pares = [];
-      const linhas = (texto || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      let ultimaUrlSemNome = "";
+        const bar = document.createElement("div");
+        bar.style.cssText = `
+          height:44px;background:rgba(13,16,22,0.95);border-bottom:1px solid rgba(255,255,255,0.12);
+          display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;font-size:13px;
+        `;
 
-      for (const linha of linhas) {
-        const urlMatch = linha.match(/https?:\/\/[^\s"'<>]+/i);
-        if (urlMatch) {
-          const url = urlMatch[0].replace(/[),;]+$/, "");
-          const resto = linha
-            .replace(urlMatch[0], " ")
-            .replace(/^[\s\-:|–—]+|[\s\-:|–—]+$/g, " ")
-            .trim();
+        const titleEl = document.createElement("span");
+        titleEl.id = "emuTitle";
+        titleEl.style.fontWeight = "700";
 
-          if (resto) {
-            pares.push({ nome: resto, url });
-            ultimaUrlSemNome = "";
-          } else {
-            ultimaUrlSemNome = url;
-          }
-        } else if (ultimaUrlSemNome) {
-          const nomeLinha = linha.replace(/^[\s\-:|–—]+|[\s\-:|–—]+$/g, " ").trim();
-          if (nomeLinha) {
-            pares.push({ nome: nomeLinha, url: ultimaUrlSemNome });
-            ultimaUrlSemNome = "";
-          }
-        }
+        const closeBtn = document.createElement("button");
+        closeBtn.textContent = "Sair do Jogo (B)";
+        closeBtn.style.cssText = `
+          background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;
+        `;
+        closeBtn.onclick = fecharPlayerEmulador;
+
+        bar.appendChild(titleEl);
+        bar.appendChild(closeBtn);
+
+        const container = document.createElement("div");
+        container.id = "emuContainer";
+        container.style.cssText = "flex:1;width:100%;height:calc(100% - 44px);position:relative;";
+
+        overlay.appendChild(bar);
+        overlay.appendChild(container);
+        document.body.appendChild(overlay);
       }
 
-      if (!pares.length) {
-        const qualquerUrl = (texto || "").match(/https?:\/\/[^\s"'<>]+/i);
-        if (qualquerUrl && nomeArquivo) {
-          pares.push({
-            nome: nomeArquivo.replace(/\.[^.]+$/, ""),
-            url: qualquerUrl[0].replace(/[),;]+$/, "")
-          });
-        }
-      }
+      overlay.classList.remove("hidden");
+      overlay.style.display = "flex";
+      document.getElementById("emuTitle").textContent = game.nome;
 
-      return pares;
-    }
+      const container = document.getElementById("emuContainer");
+      container.innerHTML = `<div id="emuTarget" style="width:100%;height:100%;"></div>`;
 
-    async function lerTextoDeArquivoGitHub(entry, owner, repo, ref, folderPath) {
-      if (entry && typeof entry.content === "string" && entry.encoding === "base64") {
-        try {
-          const bin = atob(entry.content.replace(/\n/g, ""));
-          const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
-          return new TextDecoder("utf-8").decode(bytes);
-        } catch (_) {}
-      }
+      window.EJS_player = "#emuTarget";
+      window.EJS_core = game.core || "gba";
+      window.EJS_gameName = game.nome;
+      window.EJS_color = "#22c55e";
+      window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+      window.EJS_gameUrl = game.romUrl;
+      window.EJS_startOnLoaded = true;
 
-      const rawUrl =
-        (entry && entry.download_url) ||
-        `https://raw.githubusercontent.com/${owner}/${repo}/${ref}/${folderPath}/${encodeURIComponent(entry.name)}`;
+      const oldScript = document.getElementById("ejsLoaderScript");
+      if (oldScript) oldScript.remove();
 
-      const txtRes = await fetch(rawUrl);
-      if (!txtRes.ok) throw new Error(`HTTP ${txtRes.status}`);
-      return await txtRes.text();
-    }
-
-    async function carregarMapaCapas(parsed, coverFolder) {
-      const entradas = [];
-      const folderPath = coverFolder || PASTA_CAPAS_PADRAO;
-      if (!folderPath) return entradas;
-
-      try {
-        const data = await listarConteudoGitHub(parsed.owner, parsed.repo, parsed.ref, folderPath);
-
-        if (data && !Array.isArray(data) && data.type === "file") {
-          const conteudo = await lerTextoDeArquivoGitHub(data, parsed.owner, parsed.repo, parsed.ref, folderPath);
-          for (const par of extrairParesDoTexto(conteudo, data.name)) {
-            registrarEntradaCapa(entradas, par.nome, par.url);
+      const script = document.createElement("script");
+      script.id = "ejsLoaderScript";
+      script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
+      script.onload = () => {
+        setTimeout(() => {
+          const canvas = document.querySelector("#emuTarget canvas");
+          if (canvas) {
+            canvas.setAttribute("tabindex", "0");
+            canvas.focus({ preventScroll: true });
           }
-          return entradas;
-        }
-
-        const files = Array.isArray(data) ? data : [];
-        for (const entry of files) {
-          if (!entry || entry.type !== "file" || !entry.name) continue;
-          const ext = entry.name.split(".").pop().toLowerCase();
-          const rawUrl =
-            entry.download_url ||
-            `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${parsed.ref}/${folderPath}/${encodeURIComponent(entry.name)}`;
-
-          if (EXTENSOES_CAPA_IMG.includes(ext)) {
-            registrarEntradaCapa(entradas, entry.name, rawUrl);
-          } else if (["txt", "md", "json", "csv", "lst", "list"].includes(ext)) {
-            try {
-              const txt = await lerTextoDeArquivoGitHub(entry, parsed.owner, parsed.repo, parsed.ref, folderPath);
-              for (const par of extrairParesDoTexto(txt, entry.name)) {
-                registrarEntradaCapa(entradas, par.nome, par.url);
-              }
-            } catch (_) {}
-          }
-        }
-      } catch (_) {}
-
-      return entradas;
+        }, 600);
+      };
+      document.body.appendChild(script);
     }
 
-    function encontrarCapaParaJogo(nomeArquivo, entradasCapas) {
-      if (!entradasCapas || !entradasCapas.length) return "";
-      const chaveJogo = normalizeKey(nomeArquivo);
-      const tokensJogo = tokensRelevantes(nomeArquivo);
-
-      const exata = entradasCapas.find(e => e.chave && e.chave === chaveJogo);
-      if (exata) return exata.url;
-
-      let melhor = null;
-      let melhorScore = 0;
-
-      for (const entrada of entradasCapas) {
-        if (!entrada.tokens.length || !tokensJogo.length) continue;
-        let matches = 0;
-        for (const tk of tokensJogo) {
-          if (entrada.tokens.includes(tk)) matches++;
-        }
-        const score = matches / Math.max(tokensJogo.length, entrada.tokens.length);
-        if (matches > 0 && score > melhorScore) {
-          melhorScore = score;
-          melhor = entrada;
-        }
+    function fecharPlayerEmulador() {
+      const overlay = document.getElementById("emuOverlay");
+      if (!overlay) return;
+      if (activeLaunchedGame && launchStartMs) {
+        addGamePlaytimeSeconds(activeLaunchedGame, (Date.now() - launchStartMs) / 1000);
+        activeLaunchedGame = null;
+        launchStartMs = null;
+        updateAchievementsHud();
       }
-
-      return melhor && melhorScore >= 0.4 ? melhor.url : "";
+      overlay.classList.add("hidden");
+      overlay.style.display = "none";
+      const container = document.getElementById("emuContainer");
+      if (container) container.innerHTML = "";
     }
 
-    async function carregarJogosDoGitHub() {
-      const sourceUrl = getRomSourceUrl();
-      const coverFolder = getCoverFolder();
-      const parsed = parseGitHubFolder(sourceUrl);
+    function ativarJogo(game) {
+      if (!game) return;
+      if (game.romUrl) {
+        abrirPlayerEmulador(game);
+      } else if (game.link) {
+        window.location.href = game.link;
+      }
+    }
+
+    async function carregarJogosDoGithub() {
+      const sourceUrl = localStorage.getItem(ROM_SOURCE_STORAGE_KEY) || PASTA_ROMS_GITHUB;
+      const coverFolder = (localStorage.getItem(COVER_FOLDER_STORAGE_KEY) || PASTA_CAPAS_PADRAO)
+        .trim()
+        .replace(/^\/+|\/+$/g, "");
+
+      const parsed = parseGithubUrl(sourceUrl);
       if (!parsed) {
         JOGOS_LIB = [];
         JOGOS = [...DESTAQUES];
         renderHome();
-        if (currentView === "library") renderLibrary(searchInput.value);
         return;
       }
 
+      const apiUrl = `https://api.github.com/repos/${parsed.owner}/${parsed.repo}/git/trees/${parsed.branch}?recursive=1`;
       try {
-        const [items, entradasCapas] = await Promise.all([
-          listarConteudoGitHub(parsed.owner, parsed.repo, parsed.ref, parsed.path),
-          carregarMapaCapas(parsed, coverFolder)
-        ]);
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error("Falha ao consultar GitHub");
+        const data = await res.json();
+        const tree = Array.isArray(data.tree) ? data.tree : [];
 
-        const romFiles = (Array.isArray(items) ? items : [])
-          .filter(item => {
-            if (!item || item.type !== "file" || !item.name) return false;
-            const ext = item.name.split(".").pop().toLowerCase();
-            return EXTENSOES_ROM.includes(ext);
-          })
-          .sort((a, b) => a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" }));
-
-        const romGames = romFiles.map(file => {
-          const rawUrl =
-            file.download_url ||
-            `https://raw.githubusercontent.com/${parsed.owner}/${parsed.repo}/${parsed.ref}/${parsed.path ? parsed.path + "/" : ""}${encodeURIComponent(file.name)}`;
-          return {
-            nome: formatGameTitle(file.name),
-            capa: encontrarCapaParaJogo(file.name, entradasCapas),
-            link: rawUrl,
-            sistema: detectSystem(file.name),
-            isRom: true
-          };
+        const coverMap = new Map();
+        tree.forEach((item) => {
+          if (item.type !== "blob") return;
+          const p = item.path;
+          const lower = p.toLowerCase();
+          const ext = lower.split(".").pop();
+          if (!EXTENSOES_CAPA_IMG.includes(ext)) return;
+          const inCoverFolder = !coverFolder || lower.startsWith(coverFolder.toLowerCase() + "/");
+          if (inCoverFolder) {
+            const base = p.split("/").pop().replace(/\.[^/.]+$/, "").toLowerCase();
+            coverMap.set(base, toRawGithubUrl(parsed.owner, parsed.repo, parsed.branch, p));
+          }
         });
 
-        JOGOS_LIB = romGames;
-        JOGOS = [...romGames, ...DESTAQUES];
+        const roms = tree
+          .filter((item) => {
+            if (item.type !== "blob") return false;
+            const p = item.path;
+            if (parsed.subPath && !p.toLowerCase().startsWith(parsed.subPath.toLowerCase() + "/")) {
+              return false;
+            }
+            const ext = p.split(".").pop().toLowerCase();
+            return EXTENSOES_ROM.includes(ext);
+          })
+          .map((item) => {
+            const fileName = item.path.split("/").pop();
+            const baseName = fileName.replace(/\.[^/.]+$/, "").toLowerCase();
+            const sys = detectarConsolePelaExtensao(fileName);
+            const capa = coverMap.get(baseName) || null;
+            return {
+              nome: formatarNomeRom(fileName),
+              capa,
+              tag: sys.tag,
+              core: sys.core,
+              isPsx: sys.core === "psx",
+              romUrl: toRawGithubUrl(parsed.owner, parsed.repo, parsed.branch, item.path),
+              link: item.path
+            };
+          });
+
+        JOGOS_LIB = roms;
+        JOGOS = [...roms, ...DESTAQUES];
+        renderHome();
+        if (currentView === "library") {
+          renderLibrary(searchInput.value);
+        }
       } catch (_) {
         JOGOS_LIB = [];
         JOGOS = [...DESTAQUES];
-      }
-
-      renderHome();
-      if (currentView === "library") renderLibrary(searchInput.value);
-    }
-
-    function toRawGitHubUrl(url) {
-      const clean = (url || "").trim();
-      const match = clean.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i);
-      if (!match) return clean;
-      const [, user, repo, branch, path] = match;
-      return `https://raw.githubusercontent.com/${user}/${repo}/${branch}/${path}`;
-    }
-
-    function isWebUrl(url) {
-      return /^https?:\/\//i.test(url.trim());
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    function openEmulatorTab({ title, system = "gba", romUrl = "" }) {
-      const sys = system === "psx" ? "psx" : "gba";
-      const core = sys === "psx" ? "pcsx_rearmed" : "mgba";
-      const rawUrl = toRawGitHubUrl(romUrl);
-      const safeTitle = escapeHtml(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
-      const jsTitle = JSON.stringify(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
-      const jsUrl = JSON.stringify(rawUrl || "");
-
-      const win = window.open("", "_blank");
-      if (win && win.document) {
-        win.document.open();
-        win.document.write(`<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${safeTitle} — EmulatorJS</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #05070b;
-      overflow: hidden;
-      font-family: "Segoe UI", system-ui, sans-serif;
-    }
-    #game {
-      width: 100vw;
-      height: 100vh;
-    }
-  </style>
-</head>
-<body>
-  <div id="game"></div>
-  <script>
-    const romSource = ${jsUrl};
-    window.EJS_player = "#game";
-    window.EJS_core = "${core}";
-    window.EJS_gameName = ${jsTitle};
-    window.EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
-    window.EJS_startOnLoaded = true;
-    window.EJS_language = "pt-BR";
-    if (romSource) {
-      window.EJS_gameUrl = romSource;
-    }
-    window.addEventListener("load", () => {
-      setTimeout(() => {
-        const c = document.querySelector("canvas");
-        if (c && typeof c.focus === "function") c.focus();
-      }, 600);
-    });
-  <\/script>
-  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
-</body>
-</html>`);
-        win.document.close();
-        win.focus();
-      } else if (rawUrl && isWebUrl(rawUrl)) {
-        window.open(rawUrl, "_blank", "noopener,noreferrer");
+        renderHome();
       }
     }
 
-    function openGame(game) {
-      if (!game || !game.link) return;
-      commitActivePlaytime();
-      activeLaunchedGame = game;
-      launchStartMs = Date.now();
+    function criarTileJogo(game, extraClass = "lib-card") {
+      const card = document.createElement("div");
+      card.className = `${extraClass} selectable`;
+      card._gameData = game;
 
-      if (game.sistema === "psx" || game.sistema === "gba") {
-        openEmulatorTab({
-          title: game.nome,
-          system: game.sistema,
-          romUrl: game.link
-        });
-        return;
-      }
-
-      window.open(game.link, "_blank", "noopener,noreferrer");
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") {
-        commitActivePlaytime();
-      } else if (activeLaunchedGame) {
-        commitActivePlaytime();
-        updateAchievementsBar();
-      }
-    });
-
-    window.addEventListener("focus", () => {
-      if (activeLaunchedGame) {
-        commitActivePlaytime();
-        updateAchievementsBar();
-      }
-    });
-
-    window.addEventListener("beforeunload", commitActivePlaytime);
-
-    function createCoverElement(game, extraClass = "") {
-      if (game && game.capa) {
+      if (game.capa) {
         const img = document.createElement("img");
-        img.className = extraClass || "tile-cover";
+        img.className = "tile-cover";
         img.src = game.capa;
-        img.alt = game.nome || "Capa";
-        img.loading = "lazy";
-        img.onerror = function () {
-          this.remove();
-        };
-        return img;
+        img.alt = game.nome;
+        card.appendChild(img);
+      } else {
+        card.appendChild(criarArtAutomatica(game.nome, game.tag || "ROM", Boolean(game.isPsx)));
       }
 
-      const art = document.createElement("div");
-      art.className = `tile-auto-art ${game && game.sistema === "psx" ? "is-psx" : ""}`;
+      const shade = document.createElement("div");
+      shade.className = "tile-shade";
+      card.appendChild(shade);
 
-      const tag = document.createElement("span");
-      tag.className = "tile-sys-tag";
-      tag.textContent = (game && game.sistema ? game.sistema : "GAME").toUpperCase();
+      const cap = document.createElement("span");
+      cap.className = "tile-caption";
+      cap.textContent = game.nome;
+      card.appendChild(cap);
 
-      const title = document.createElement("span");
-      title.className = "tile-auto-title";
-      title.textContent = (game && game.nome) || "Jogo";
-
-      art.appendChild(tag);
-      art.appendChild(title);
-      return art;
-    }
-
-    function getPoolParaMosaico() {
-      const comCapa = JOGOS_LIB.filter(j => j && j.capa);
-      if (comCapa.length) return comCapa;
-      const todos = JOGOS_LIB.filter(j => j && j.nome);
-      return todos.length ? todos : DESTAQUES;
-    }
-
-    function popularCelulaMosaico(cell, game) {
-      cell.innerHTML = "";
-      if (game && game.capa) {
-        const img = document.createElement("img");
-        img.src = game.capa;
-        img.alt = game.nome || "";
-        img.loading = "lazy";
-        img.onerror = function () {
-          this.remove();
-        };
-        cell.appendChild(img);
-      }
-    }
-
-    function renderMosaicCells(mosaicEl) {
-      const pool = getPoolParaMosaico();
-      const cells = mosaicEl.querySelectorAll(".mosaic-cell");
-      cells.forEach((cell, idx) => {
-        const game = pool[(mosaicOffset + idx) % pool.length];
-        popularCelulaMosaico(cell, game);
+      card.addEventListener("mouseenter", () => {
+        hoveredHomeGame = game;
+        updateAchievementsHud();
       });
-    }
-
-    function rotacionarQuintaCapa() {
-      const pool = getPoolParaMosaico();
-      if (pool.length <= 1) return;
-      mosaicOffset = (mosaicOffset + 1) % pool.length;
-
-      const mosaicEl = jumpRow.querySelector(".mosaic-tile");
-      if (!mosaicEl) return;
-
-      const cells = mosaicEl.querySelectorAll(".mosaic-cell");
-      cells.forEach(cell => cell.classList.add("is-rotating"));
-
-      setTimeout(() => {
-        renderMosaicCells(mosaicEl);
-        cells.forEach(cell => cell.classList.remove("is-rotating"));
-      }, 160);
-    }
-
-    function cycleFeaturedWallpapers() {
-      const cards = featuredRow.querySelectorAll(".featured-card");
-      cards.forEach(card => {
-        const state = featuredSlideshowState.get(card);
-        if (!state || !state.wallpapers || state.wallpapers.length < 2) return;
-
-        const nextIndex = (state.index + 1) % state.wallpapers.length;
-        const nextUrl = state.wallpapers[nextIndex];
-        const nextLayerIdx = state.activeLayer === 0 ? 1 : 0;
-        const incoming = state.layers[nextLayerIdx];
-        const outgoing = state.layers[state.activeLayer];
-
-        const preloader = new Image();
-        preloader.onload = () => {
-          incoming.src = nextUrl;
-          incoming.classList.remove("is-active");
-          void incoming.offsetWidth;
-          incoming.classList.add("is-active");
-          outgoing.classList.remove("is-active");
-          state.index = nextIndex;
-          state.activeLayer = nextLayerIdx;
-        };
-        preloader.onerror = () => {
-          state.index = nextIndex;
-        };
-        preloader.src = nextUrl;
+      card.addEventListener("mouseleave", () => {
+        hoveredHomeGame = null;
+        updateAchievementsHud();
       });
+      card.addEventListener("click", () => {
+        card.classList.add("is-tapped");
+        setTimeout(() => card.classList.remove("is-tapped"), 220);
+        ativarJogo(game);
+      });
+
+      return card;
     }
 
-    function renderHome() {
+    function renderJumpRow() {
       jumpRow.innerHTML = "";
-      featuredRow.innerHTML = "";
-      hoveredHomeGame = null;
+      const recentGames = JOGOS_LIB.slice(0, 4);
 
-      const firstFour = JOGOS.slice(0, 4);
       for (let i = 0; i < 4; i++) {
-        const game = firstFour[i];
         const slot = document.createElement("div");
         slot.className = "jump-slot";
 
-        const tile = document.createElement("div");
-        tile.className = "jump-tile selectable";
-
-        const belowLabel = document.createElement("span");
-        belowLabel.className = "jump-below-label";
-
+        const game = recentGames[i];
         if (game) {
-          tile.appendChild(createCoverElement(game, "tile-cover"));
-          const shade = document.createElement("div");
-          shade.className = "tile-shade";
-          tile.appendChild(shade);
-          belowLabel.textContent = game.nome;
-          tile.addEventListener("mouseenter", () => {
-            hoveredHomeGame = game;
-            updateAchievementsBar();
-          });
-          tile.addEventListener("mouseleave", () => {
-            if (hoveredHomeGame === game) {
-              hoveredHomeGame = null;
-              updateAchievementsBar();
-            }
-          });
-          tile.addEventListener("click", () => {
-            triggerTap(tile);
-            openGame(game);
-          });
-        } else {
-          belowLabel.textContent = `Slot ${i + 1}`;
-        }
+          const tile = criarTileJogo(game, "jump-tile");
+          const capInside = tile.querySelector(".tile-caption");
+          if (capInside) capInside.remove();
 
-        slot.appendChild(tile);
-        slot.appendChild(belowLabel);
+          const below = document.createElement("div");
+          below.className = "jump-below-label";
+          below.textContent = game.nome;
+
+          slot.appendChild(tile);
+          slot.appendChild(below);
+        } else {
+          const emptyTile = document.createElement("div");
+          emptyTile.className = "jump-tile";
+          emptyTile.style.opacity = "0.35";
+          emptyTile.style.cursor = "default";
+          slot.appendChild(emptyTile);
+        }
         jumpRow.appendChild(slot);
       }
 
@@ -1699,503 +348,302 @@
 
       const mosaicTile = document.createElement("div");
       mosaicTile.className = "jump-tile mosaic-tile selectable";
-      mosaicTile.title = "Game Library";
+      mosaicTile.title = "Abrir Game Library";
 
       for (let c = 0; c < 4; c++) {
         const cell = document.createElement("div");
         cell.className = "mosaic-cell";
+        const item = JOGOS_LIB[(mosaicOffset + c) % Math.max(1, JOGOS_LIB.length)];
+        if (item && item.capa) {
+          const im = document.createElement("img");
+          im.src = item.capa;
+          im.alt = item.nome;
+          cell.appendChild(im);
+        } else if (item) {
+          cell.style.background = "rgba(34, 197, 94, 0.14)";
+        }
         mosaicTile.appendChild(cell);
       }
 
-      renderMosaicCells(mosaicTile);
-
-      mosaicTile.addEventListener("click", () => {
-        triggerTap(mosaicTile);
-        showLibraryView("");
-      });
-
-      const mosaicLabel = document.createElement("span");
+      mosaicTile.addEventListener("click", () => openLibrary(""));
+      const mosaicLabel = document.createElement("div");
       mosaicLabel.className = "jump-below-label";
-      mosaicLabel.textContent = "Game Library";
+      mosaicLabel.textContent = "Library";
 
       mosaicSlot.appendChild(mosaicTile);
       mosaicSlot.appendChild(mosaicLabel);
       jumpRow.appendChild(mosaicSlot);
+    }
 
-      DESTAQUES.forEach(item => {
+    function renderFeaturedRow() {
+      featuredRow.innerHTML = "";
+      DESTAQUES.forEach((item) => {
         const card = document.createElement("div");
         card.className = "featured-card selectable";
 
-        if (item.wallpapers && item.wallpapers.length) {
-          const layerA = document.createElement("img");
-          layerA.className = "feat-wallpaper-layer is-active";
-          layerA.src = item.wallpapers[0];
-          layerA.alt = item.nome;
-
-          const layerB = document.createElement("img");
-          layerB.className = "feat-wallpaper-layer";
-          layerB.src = item.wallpapers[1 % item.wallpapers.length];
-          layerB.alt = item.nome;
-
-          card.appendChild(layerA);
-          card.appendChild(layerB);
-
-          featuredSlideshowState.set(card, {
-            wallpapers: item.wallpapers,
-            layers: [layerA, layerB],
-            index: 0,
-            activeLayer: 0
-          });
-        } else {
-          const img = document.createElement("img");
-          img.className = "feat-cover";
-          img.src = item.capa;
-          img.alt = item.nome;
-          card.appendChild(img);
-        }
+        const img = document.createElement("img");
+        img.className = "feat-cover";
+        img.src = item.capa;
+        img.alt = item.nome;
+        card.appendChild(img);
 
         const shade = document.createElement("div");
         shade.className = "feat-shade";
-
-        const text = document.createElement("div");
-        text.className = "featured-text";
-        text.innerHTML = `<strong>${item.nome}</strong><span>Cloud Gaming</span>`;
-
         card.appendChild(shade);
-        card.appendChild(text);
 
-        card.addEventListener("click", () => {
-          triggerTap(card);
-          openGame(item);
+        const textBox = document.createElement("div");
+        textBox.className = "featured-text";
+        textBox.innerHTML = `<strong>${item.nome}</strong><span>Cloud Gaming</span>`;
+        card.appendChild(textBox);
+
+        card.addEventListener("mouseenter", () => {
+          hoveredHomeGame = item;
+          updateAchievementsHud();
         });
+        card.addEventListener("mouseleave", () => {
+          hoveredHomeGame = null;
+          updateAchievementsHud();
+        });
+        card.addEventListener("click", () => ativarJogo(item));
 
         featuredRow.appendChild(card);
       });
+    }
 
-      updateFocus();
+    function renderHome() {
+      renderJumpRow();
+      renderFeaturedRow();
+      updateAchievementsHud();
+      applyFocus();
     }
 
     function renderLibrary(query = "") {
-      libraryGrid.innerHTML = "";
-      const q = (query || "").trim().toLowerCase();
+      const q = query.trim().toLowerCase();
       const filtered = q
-        ? JOGOS_LIB.filter(g => (g.nome || "").toLowerCase().includes(q))
+        ? JOGOS_LIB.filter((g) => g.nome.toLowerCase().includes(q))
         : JOGOS_LIB;
 
+      libraryGrid.innerHTML = "";
       libraryCount.textContent = `${filtered.length} ${filtered.length === 1 ? "item" : "itens"}`;
-      emptyLibrary.classList.toggle("hidden", filtered.length > 0);
 
-      filtered.forEach(game => {
-        const card = document.createElement("div");
-        card.className = "lib-card selectable";
-
-        card.appendChild(createCoverElement(game, "tile-cover"));
-
-        const shade = document.createElement("div");
-        shade.className = "tile-shade";
-
-        const cap = document.createElement("span");
-        cap.className = "tile-caption";
-        cap.textContent = game.nome;
-
-        card.appendChild(shade);
-        card.appendChild(cap);
-
-        card.addEventListener("click", () => {
-          triggerTap(card);
-          openGame(game);
-        });
-
-        libraryGrid.appendChild(card);
-      });
-
-      focusIndex = 0;
-      updateFocus();
+      if (!filtered.length) {
+        emptyLibrary.classList.remove("hidden");
+      } else {
+        emptyLibrary.classList.add("hidden");
+        filtered.forEach((g) => libraryGrid.appendChild(criarTileJogo(g, "lib-card")));
+      }
+      applyFocus();
     }
 
-    function showHomeView() {
-      currentView = "home";
-      homeView.classList.remove("hidden");
-      libraryView.classList.add("hidden");
-      searchInput.classList.add("hidden");
-      railHome.classList.add("is-active");
-      rotacionarQuintaCapa();
-      focusIndex = 3;
-      updateFocus();
-    }
-
-    function showLibraryView(initialQuery = "") {
+    function openLibrary(initialQuery = "") {
       currentView = "library";
       homeView.classList.add("hidden");
       libraryView.classList.remove("hidden");
+      searchInput.classList.remove("hidden");
+      searchInput.value = initialQuery;
       railHome.classList.remove("is-active");
-      if (typeof initialQuery === "string") {
-        searchInput.value = initialQuery;
+      renderLibrary(initialQuery);
+      focusIndex = 0;
+      applyFocus();
+    }
+
+    function goHome() {
+      currentView = "home";
+      libraryView.classList.add("hidden");
+      searchInput.classList.add("hidden");
+      searchInput.value = "";
+      homeView.classList.remove("hidden");
+      railHome.classList.add("is-active");
+      renderHome();
+      focusIndex = 0;
+      applyFocus();
+    }
+
+    function getFocusableElements() {
+      if (!configModal.classList.contains("hidden")) {
+        return Array.from(configModal.querySelectorAll("input, button"));
       }
-      renderLibrary(searchInput.value);
+      const rail = Array.from(document.querySelectorAll(".side-rail .selectable"));
+      const top = Array.from(document.querySelectorAll(".top-bar .selectable:not(.hidden)"));
+      const content = currentView === "home"
+        ? Array.from(homeView.querySelectorAll(".selectable"))
+        : Array.from(libraryGrid.querySelectorAll(".selectable"));
+      return [...rail, ...top, ...content];
     }
 
-    function toggleSearch() {
-      const opening = searchInput.classList.contains("hidden");
-      if (currentView !== "library") {
-        showLibraryView("");
-      }
-      if (opening) {
-        searchInput.classList.remove("hidden");
-        searchInput.focus();
-      } else {
-        searchInput.classList.add("hidden");
-        searchInput.value = "";
-        renderLibrary("");
-      }
-    }
-
-    function openConfigModal() {
-      romHostInput.value = getRomSourceUrl();
-      coverFolderInput.value = getCoverFolder();
-      configModal.classList.remove("hidden");
-      romHostInput.focus();
-    }
-
-    function closeConfigModal() {
-      configModal.classList.add("hidden");
-      updateFocus();
-    }
-
-    function triggerTap(el) {
-      if (!el) return;
-      el.classList.remove("is-tapped");
-      void el.offsetWidth;
-      el.classList.add("is-tapped");
-      setTimeout(() => el.classList.remove("is-tapped"), 240);
-    }
-
-    function getSelectableItems() {
-      if (isConfigOpen()) return [];
-      const container = currentView === "library" ? libraryView : homeView;
-      const topSelectables = Array.from(document.querySelectorAll(".top-bar .selectable:not(.hidden)"));
-      const railSelectables = Array.from(document.querySelectorAll(".side-rail .selectable"));
-      const viewSelectables = Array.from(container.querySelectorAll(".selectable"));
-      return [...railSelectables, ...topSelectables, ...viewSelectables];
-    }
-
-    function getGridColumns(gridEl) {
-      if (!gridEl) return 5;
-      const cols = getComputedStyle(gridEl).gridTemplateColumns.split(" ").filter(Boolean).length;
-      return cols > 0 ? cols : 5;
-    }
-
-    function updateFocus() {
-      const all = document.querySelectorAll(".selectable");
-      all.forEach(el => el.classList.remove("is-focused"));
-      if (isConfigOpen()) {
-        updateAchievementsBar();
-        return;
-      }
-
-      const items = getSelectableItems();
-      if (!items.length) {
-        updateAchievementsBar();
-        return;
-      }
-      focusIndex = Math.max(0, Math.min(focusIndex, items.length - 1));
-      const target = items[focusIndex];
-      target.classList.add("is-focused");
-      target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-      updateAchievementsBar();
-    }
-
-    function navigateDirection(dir) {
-      if (isConfigOpen()) return;
-      const items = getSelectableItems();
+    function applyFocus() {
+      const items = getFocusableElements();
+      items.forEach((el) => el.classList.remove("is-focused"));
       if (!items.length) return;
+      focusIndex = ((focusIndex % items.length) + items.length) % items.length;
+      const current = items[focusIndex];
+      current.classList.add("is-focused");
+      current.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    }
 
-      const currentEl = items[focusIndex];
-
-      if (currentView === "library") {
-        const gridCards = Array.from(libraryGrid.querySelectorAll(".lib-card.selectable"));
-        const cardIdx = gridCards.indexOf(currentEl);
-        const cols = getGridColumns(libraryGrid);
-
-        if (cardIdx !== -1) {
-          if (dir === "right") {
-            const nextIdx = cardIdx + 1;
-            if (nextIdx < gridCards.length) {
-              focusIndex = items.indexOf(gridCards[nextIdx]);
-              updateFocus();
-              return;
-            }
-          } else if (dir === "left") {
-            const prevIdx = cardIdx - 1;
-            if (prevIdx >= 0) {
-              focusIndex = items.indexOf(gridCards[prevIdx]);
-              updateFocus();
-              return;
-            }
-          } else if (dir === "down") {
-            const downIdx = cardIdx + cols;
-            if (downIdx < gridCards.length) {
-              focusIndex = items.indexOf(gridCards[downIdx]);
-              updateFocus();
-              return;
-            }
-          } else if (dir === "up") {
-            const upIdx = cardIdx - cols;
-            if (upIdx >= 0) {
-              focusIndex = items.indexOf(gridCards[upIdx]);
-              updateFocus();
-              return;
-            }
-            const topItems = Array.from(document.querySelectorAll(".top-bar .selectable:not(.hidden)"));
-            if (topItems.length) {
-              focusIndex = items.indexOf(topItems[0]);
-              updateFocus();
-              return;
-            }
-          }
-        }
-      }
-
-      if (currentView === "home") {
-        const jumpTiles = Array.from(jumpRow.querySelectorAll(".jump-tile.selectable"));
-        const featCards = Array.from(featuredRow.querySelectorAll(".featured-card.selectable"));
-        const jumpIdx = jumpTiles.indexOf(currentEl);
-        const featIdx = featCards.indexOf(currentEl);
-
-        if (jumpIdx !== -1) {
-          if (dir === "right") {
-            const nextJump = jumpTiles[(jumpIdx + 1) % jumpTiles.length];
-            focusIndex = items.indexOf(nextJump);
-            updateFocus();
-            return;
-          }
-          if (dir === "left") {
-            const prevJump = jumpTiles[(jumpIdx - 1 + jumpTiles.length) % jumpTiles.length];
-            focusIndex = items.indexOf(prevJump);
-            updateFocus();
-            return;
-          }
-          if (dir === "down" && featCards.length) {
-            const targetFeat = featCards[Math.min(jumpIdx, featCards.length - 1)];
-            focusIndex = items.indexOf(targetFeat);
-            updateFocus();
-            return;
-          }
-          if (dir === "up") {
-            const topItems = Array.from(document.querySelectorAll(".top-bar .selectable:not(.hidden)"));
-            if (topItems.length) {
-              focusIndex = items.indexOf(topItems[0]);
-              updateFocus();
-              return;
-            }
-          }
-        }
-
-        if (featIdx !== -1) {
-          if (dir === "right" && featIdx + 1 < featCards.length) {
-            focusIndex = items.indexOf(featCards[featIdx + 1]);
-            updateFocus();
-            return;
-          }
-          if (dir === "left" && featIdx - 1 >= 0) {
-            focusIndex = items.indexOf(featCards[featIdx - 1]);
-            updateFocus();
-            return;
-          }
-          if (dir === "up" && jumpTiles.length) {
-            const targetJump = jumpTiles[Math.min(featIdx * 2, jumpTiles.length - 1)];
-            focusIndex = items.indexOf(targetJump);
-            updateFocus();
-            return;
-          }
-        }
-      }
-
-      const delta = (dir === "right" || dir === "down") ? 1 : -1;
+    function moveFocus(delta) {
+      const items = getFocusableElements();
+      if (!items.length) return;
       focusIndex = (focusIndex + delta + items.length) % items.length;
-      updateFocus();
+      applyFocus();
     }
 
     function activateFocused() {
-      if (isConfigOpen()) return;
-      const items = getSelectableItems();
-      const target = items[focusIndex];
-      if (target) {
-        triggerTap(target);
-        target.click();
+      const items = getFocusableElements();
+      const current = items[focusIndex];
+      if (!current) return;
+      if (current.tagName === "INPUT") {
+        current.focus();
+      } else {
+        current.click();
       }
     }
 
-    railHome.addEventListener("click", showHomeView);
-    btnBack.addEventListener("click", () => {
-      if (isConfigOpen()) {
-        closeConfigModal();
-      } else if (currentView === "library") {
-        showHomeView();
-      }
-    });
-    btnSearch.addEventListener("click", toggleSearch);
-    searchInput.addEventListener("input", () => renderLibrary(searchInput.value));
-
-    railConfig.addEventListener("click", openConfigModal);
-    btnCancelConfig.addEventListener("click", closeConfigModal);
-    configModal.addEventListener("click", e => {
-      if (e.target === configModal) closeConfigModal();
-    });
-    btnSaveConfig.addEventListener("click", () => {
-      setRomSourceUrl(romHostInput.value);
-      setCoverFolder(coverFolderInput.value);
-      closeConfigModal();
-      carregarJogosDoGitHub();
-    });
-
-    document.addEventListener("keydown", e => {
-      if (isConfigOpen()) {
-        if (e.key === "Escape") closeConfigModal();
-        return;
-      }
-
-      if (document.activeElement === searchInput) {
-        if (e.key === "Escape") {
-          searchInput.blur();
-          toggleSearch();
-        } else if (e.key === "Enter") {
-          searchInput.blur();
-          focusIndex = 0;
-          updateFocus();
-        }
-        return;
-      }
-
-      if (e.key === "ArrowRight") {
-        e.preventDefault();
-        navigateDirection("right");
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        navigateDirection("left");
-      } else if (e.key === "ArrowDown") {
-        e.preventDefault();
-        navigateDirection("down");
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        navigateDirection("up");
-      } else if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        activateFocused();
-      } else if (e.key.toLowerCase() === "b" || e.key === "Escape") {
-        if (currentView === "library") {
-          e.preventDefault();
-          showHomeView();
-        }
-      } else if (e.key.toLowerCase() === "y") {
-        e.preventDefault();
-        toggleSearch();
-      }
-    });
-
-    const clockEl = document.getElementById("clock");
-    function updateClock() {
-      const now = new Date();
-      clockEl.textContent = now.toLocaleTimeString("en-US", {
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true
-      });
-    }
-    updateClock();
-    setInterval(updateClock, 15000);
-
-    const netStatus = document.getElementById("netStatus");
-    function updateNet() {
-      netStatus.classList.toggle("is-offline", !navigator.onLine);
-    }
-    updateNet();
-    window.addEventListener("online", updateNet);
-    window.addEventListener("offline", updateNet);
-
-    const batteryFill = document.getElementById("batteryFill");
-    if (navigator.getBattery) {
-      navigator.getBattery().then(bat => {
-        const refreshBat = () => {
-          const pct = Math.round(bat.level * 100);
-          const w = Math.max(1.5, (pct / 100) * 13.9);
-          batteryFill.setAttribute("width", w.toFixed(1));
-          batteryFill.setAttribute("fill", bat.charging ? "#4ade80" : (pct <= 20 ? "#f87171" : "#f8fafc"));
-        };
-        refreshBat();
-        bat.addEventListener("levelchange", refreshBat);
-        bat.addEventListener("chargingchange", refreshBat);
-      }).catch(() => {});
-    }
-
-    const controllerStatus = document.getElementById("controllerStatus");
-    let prevButtons = [];
-    let wasControllerConnected = false;
-    let audioCtx = null;
-
-    function playConnectBeep() {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.14);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.14);
-      } catch (_) {}
-    }
-
-    function pollGamepad() {
-      if (isConfigOpen()) {
-        requestAnimationFrame(pollGamepad);
-        return;
-      }
-
-      const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
-      const gp = Array.from(gamepads).find(Boolean);
+    // Loop nativo de leitura do GameSir X5 (sem depender de outro navegador ou about:blank)
+    let padButtonsPrev = [];
+    let padLastNav = 0;
+    function pollGamepad(now) {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const gp = pads && Array.from(pads).find((p) => p && p.connected);
+      const chip = document.getElementById("controllerStatus");
 
       if (gp) {
-        if (!wasControllerConnected) {
-          wasControllerConnected = true;
-          playConnectBeep();
+        chip && chip.classList.add("is-connected");
+        const emuOverlay = document.getElementById("emuOverlay");
+        const emuAberto = emuOverlay && !emuOverlay.classList.contains("hidden");
+
+        if (!emuAberto && now - padLastNav > 180) {
+          const axX = gp.axes[0] || 0;
+          const axY = gp.axes[1] || 0;
+          if (gp.buttons[15]?.pressed || axX > 0.6) {
+            moveFocus(1);
+            padLastNav = now;
+          } else if (gp.buttons[14]?.pressed || axX < -0.6) {
+            moveFocus(-1);
+            padLastNav = now;
+          } else if (gp.buttons[13]?.pressed || axY > 0.6) {
+            moveFocus(5);
+            padLastNav = now;
+          } else if (gp.buttons[12]?.pressed || axY < -0.6) {
+            moveFocus(-5);
+            padLastNav = now;
+          } else if (gp.buttons[0]?.pressed && !padButtonsPrev[0]) {
+            activateFocused();
+            padLastNav = now + 200;
+          } else if (gp.buttons[1]?.pressed && !padButtonsPrev[1]) {
+            if (!configModal.classList.contains("hidden")) {
+              btnCancelConfig.click();
+            } else if (currentView === "library") {
+              goHome();
+            }
+            padLastNav = now + 200;
+          } else if (gp.buttons[3]?.pressed && !padButtonsPrev[3]) {
+            openLibrary("");
+            searchInput.focus();
+            padLastNav = now + 200;
+          }
+        } else if (emuAberto && gp.buttons[1]?.pressed && !padButtonsPrev[1] && now - padLastNav > 350) {
+          fecharPlayerEmulador();
+          padLastNav = now + 250;
         }
-        controllerStatus.classList.add("is-connected");
 
-        const pressed = gp.buttons.map(b => Boolean(b && b.pressed));
-        const justPressed = idx => pressed[idx] && !prevButtons[idx];
-
-        if (justPressed(14)) navigateDirection("left");
-        if (justPressed(15)) navigateDirection("right");
-        if (justPressed(12)) navigateDirection("up");
-        if (justPressed(13)) navigateDirection("down");
-        if (justPressed(0)) activateFocused();
-        if (justPressed(1) && currentView === "library") showHomeView();
-        if (justPressed(3)) toggleSearch();
-
-        prevButtons = pressed;
+        padButtonsPrev = gp.buttons.map((b) => Boolean(b && b.pressed));
       } else {
-        wasControllerConnected = false;
-        controllerStatus.classList.remove("is-connected");
-        prevButtons = [];
+        chip && chip.classList.remove("is-connected");
       }
 
       requestAnimationFrame(pollGamepad);
     }
+
+    function updateClockAndStatus() {
+      const clockEl = document.getElementById("clock");
+      if (clockEl) {
+        const now = new Date();
+        clockEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+      const netEl = document.getElementById("netStatus");
+      if (netEl) {
+        netEl.classList.toggle("is-offline", !navigator.onLine);
+      }
+      updateAchievementsHud();
+    }
+
+    railHome.addEventListener("click", goHome);
+    railConfig.addEventListener("click", () => {
+      romHostInput.value = localStorage.getItem(ROM_SOURCE_STORAGE_KEY) || PASTA_ROMS_GITHUB;
+      coverFolderInput.value = localStorage.getItem(COVER_FOLDER_STORAGE_KEY) || PASTA_CAPAS_PADRAO;
+      configModal.classList.remove("hidden");
+      focusIndex = 0;
+      applyFocus();
+    });
+
+    btnCancelConfig.addEventListener("click", () => {
+      configModal.classList.add("hidden");
+      applyFocus();
+    });
+
+    btnSaveConfig.addEventListener("click", () => {
+      localStorage.setItem(ROM_SOURCE_STORAGE_KEY, romHostInput.value.trim() || PASTA_ROMS_GITHUB);
+      localStorage.setItem(COVER_FOLDER_STORAGE_KEY, coverFolderInput.value.trim() || PASTA_CAPAS_PADRAO);
+      configModal.classList.add("hidden");
+      carregarJogosDoGithub();
+    });
+
+    btnBack.addEventListener("click", () => {
+      if (document.getElementById("emuOverlay") && !document.getElementById("emuOverlay").classList.contains("hidden")) {
+        fecharPlayerEmulador();
+      } else if (currentView === "library") {
+        goHome();
+      }
+    });
+
+    btnSearch.addEventListener("click", () => {
+      openLibrary(searchInput.value);
+      searchInput.focus();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      if (currentView === "library") {
+        renderLibrary(e.target.value);
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement === searchInput || document.activeElement === romHostInput || document.activeElement === coverFolderInput) {
+        if (e.key === "Escape") {
+          document.activeElement.blur();
+          applyFocus();
+        }
+        return;
+      }
+      if (e.key === "ArrowRight") { e.preventDefault(); moveFocus(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); moveFocus(-1); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(5); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); moveFocus(-5); }
+      else if (e.key === "Enter") { e.preventDefault(); activateFocused(); }
+      else if (e.key === "Escape" || e.key === "Backspace") {
+        if (!configModal.classList.contains("hidden")) {
+          btnCancelConfig.click();
+        } else if (document.getElementById("emuOverlay") && !document.getElementById("emuOverlay").classList.contains("hidden")) {
+          fecharPlayerEmulador();
+        } else if (currentView === "library") {
+          goHome();
+        }
+      }
+    });
+
+    setInterval(() => {
+      if (JOGOS_LIB.length > 4 && currentView === "home") {
+        mosaicOffset = (mosaicOffset + 1) % JOGOS_LIB.length;
+        renderJumpRow();
+        applyFocus();
+      }
+    }, 5000);
+
+    setInterval(updateClockAndStatus, 1000);
+    updateClockAndStatus();
+    carregarJogosDoGithub();
     requestAnimationFrame(pollGamepad);
-
-    setInterval(cycleFeaturedWallpapers, 4500);
-
-    renderHome();
-    carregarJogosDoGitHub();
   </script>
 </body>
 </html>
