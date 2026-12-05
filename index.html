@@ -935,6 +935,8 @@
   <script>
     // ===== FULLSCREEN + AUTO-GIRO LANDSCAPE (TELA INICIAL E ROMS) =====
     let keepFullscreenActive = true;
+    let activeEmulatorWindow = null;
+    let handlingPopState = false;
 
     function nudgeAddressBar() {
       try {
@@ -997,7 +999,53 @@
       }
     }
 
+    function pushNavGuardState(stage) {
+      try {
+        history.pushState({ launcherStage: stage, ts: Date.now() }, "", window.location.href);
+      } catch (_) {}
+    }
+
+    function closeActiveEmulatorAndReturnHome() {
+      try {
+        if (activeEmulatorWindow && !activeEmulatorWindow.closed) {
+          activeEmulatorWindow.close();
+        }
+      } catch (_) {}
+      activeEmulatorWindow = null;
+      keepFullscreenActive = true;
+      setView("home", { skipHistoryPush: true });
+      window.focus();
+      ensureFullscreenAndLandscape(document.documentElement, document);
+    }
+
+    window.addEventListener("popstate", () => {
+      if (handlingPopState) return;
+      handlingPopState = true;
+      try {
+        if (isConfigOpen()) {
+          closeConfigModal();
+          pushNavGuardState("home");
+          return;
+        }
+        if (activeEmulatorWindow && !activeEmulatorWindow.closed) {
+          closeActiveEmulatorAndReturnHome();
+          pushNavGuardState("home");
+          return;
+        }
+        if (currentView !== "home") {
+          setView("home", { skipHistoryPush: true });
+          pushNavGuardState("home");
+          return;
+        }
+        pushNavGuardState("home");
+        ensureFullscreenAndLandscape(document.documentElement, document);
+      } finally {
+        handlingPopState = false;
+      }
+    });
+
     window.addEventListener("DOMContentLoaded", () => {
+      pushNavGuardState("home");
       ensureFullscreenAndLandscape(document.documentElement, document);
       setTimeout(() => ensureFullscreenAndLandscape(document.documentElement, document), 150);
     });
@@ -1027,11 +1075,17 @@
 
     window.addEventListener("focus", () => {
       keepFullscreenActive = true;
+      if (activeEmulatorWindow && activeEmulatorWindow.closed) {
+        activeEmulatorWindow = null;
+      }
       ensureFullscreenAndLandscape(document.documentElement, document);
     });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         keepFullscreenActive = true;
+        if (activeEmulatorWindow && activeEmulatorWindow.closed) {
+          activeEmulatorWindow = null;
+        }
         ensureFullscreenAndLandscape(document.documentElement, document);
       }
     });
@@ -1432,6 +1486,7 @@
       configModal.classList.remove("hidden");
       railHome.classList.remove("is-active");
       railConfig.classList.add("is-active");
+      pushNavGuardState("config");
       setTimeout(() => romHostInput.focus(), 20);
     }
 
@@ -1477,8 +1532,17 @@
       const jsUrl = JSON.stringify(rawUrl || "");
 
       lockLandscapeOrientation();
+      pushNavGuardState("rom");
+
+      try {
+        if (activeEmulatorWindow && !activeEmulatorWindow.closed) {
+          activeEmulatorWindow.close();
+        }
+      } catch (_) {}
 
       const win = window.open("", "_blank");
+      activeEmulatorWindow = win || null;
+
       if (win && win.document) {
         win.document.open();
         win.document.write(`<!DOCTYPE html>
@@ -1530,6 +1594,19 @@
 
     let lockRomFullscreen = true;
 
+    function closeAndReturnToLauncher() {
+      lockRomFullscreen = false;
+      try {
+        if (window.opener && !window.opener.closed) {
+          if (typeof window.opener.setView === "function") {
+            window.opener.setView("home", { skipHistoryPush: true });
+          }
+          window.opener.focus();
+        }
+      } catch (_) {}
+      try { window.close(); } catch (_) {}
+    }
+
     function forceRomLandscape() {
       try {
         if (screen.orientation && typeof screen.orientation.lock === "function") {
@@ -1574,6 +1651,29 @@
         }
       }
     }
+
+    try {
+      history.pushState({ romActive: true, ts: Date.now() }, "", window.location.href);
+    } catch (_) {}
+
+    window.addEventListener("popstate", () => {
+      closeAndReturnToLauncher();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" || e.key === "Backspace") {
+        e.preventDefault();
+        closeAndReturnToLauncher();
+      }
+    }, true);
+
+    window.addEventListener("beforeunload", () => {
+      try {
+        if (window.opener && !window.opener.closed && typeof window.opener.setView === "function") {
+          window.opener.setView("home", { skipHistoryPush: true });
+        }
+      } catch (_) {}
+    });
 
     ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach(ev => {
       document.addEventListener(ev, () => {
@@ -1655,11 +1755,17 @@
       return picked;
     }
 
-    function setView(viewName) {
+    function setView(viewName, opts = {}) {
       keepFullscreenActive = true;
       ensureFullscreenAndLandscape(document.documentElement, document);
       currentView = viewName;
       if (viewName === "home") {
+        try {
+          if (activeEmulatorWindow && !activeEmulatorWindow.closed) {
+            activeEmulatorWindow.close();
+          }
+        } catch (_) {}
+        activeEmulatorWindow = null;
         homeView.classList.remove("hidden");
         libraryView.classList.add("hidden");
         searchInput.classList.add("hidden");
@@ -1674,6 +1780,9 @@
         railHome.classList.remove("is-active");
         renderLibrary();
         applyFocus(2, false);
+        if (!opts.skipHistoryPush) {
+          pushNavGuardState("library");
+        }
       }
     }
 
@@ -1936,6 +2045,10 @@
     railHome.addEventListener("click", () => setView("home"));
     document.getElementById("btnBack").addEventListener("click", () => {
       ensureFullscreenAndLandscape(document.documentElement, document);
+      if (activeEmulatorWindow && !activeEmulatorWindow.closed) {
+        closeActiveEmulatorAndReturnHome();
+        return;
+      }
       if (currentView === "library") setView("home");
     });
     document.getElementById("btnSearch").addEventListener("click", () => {
@@ -2025,8 +2138,13 @@
       if (e.key === "ArrowDown")  { e.preventDefault(); applyFocus(focusIndex + 2, true); }
       if (e.key === "ArrowUp")    { e.preventDefault(); applyFocus(focusIndex - 2, true); }
       if (e.key === "Enter")      { items()[focusIndex]?.click(); }
-      if ((e.key === "Escape" || e.key === "Backspace") && currentView === "library") {
-        setView("home");
+      if (e.key === "Escape" || e.key === "Backspace") {
+        if (activeEmulatorWindow && !activeEmulatorWindow.closed) {
+          e.preventDefault();
+          closeActiveEmulatorAndReturnHome();
+        } else if (currentView === "library") {
+          setView("home");
+        }
       }
     }, true);
 
@@ -2044,6 +2162,17 @@
 
     function pollController() {
       requestAnimationFrame(pollController);
+
+      if (activeEmulatorWindow && !activeEmulatorWindow.closed) {
+        try {
+          const romPads = activeEmulatorWindow.navigator.getGamepads ? Array.from(activeEmulatorWindow.navigator.getGamepads()) : [];
+          const romPad = romPads.find(p => p && p.connected);
+          if (romPad && romPad.buttons[1]?.pressed) {
+            closeActiveEmulatorAndReturnHome();
+          }
+        } catch (_) {}
+        return;
+      }
 
       if (document.visibilityState === "hidden") return;
 
