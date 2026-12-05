@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, minimal-ui" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="screen-orientation" content="landscape" />
   <title>Interface Portátil — Estilo Console</title>
   <style>
     * {
@@ -21,14 +25,23 @@
       --accent-green: #22c55e;
     }
 
-    html, body {
+    html {
       width: 100%;
       height: 100%;
+      background: var(--bg-outer);
+      overflow: hidden;
+    }
+
+    body {
+      width: 100vw;
+      height: 100dvh;
+      min-height: 100vh;
       background: var(--bg-outer);
       color: var(--text-primary);
       font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
       overflow: hidden;
       user-select: none;
+      touch-action: manipulation;
     }
 
     .hidden {
@@ -198,10 +211,6 @@
       width: 220px;
       backdrop-filter: blur(8px);
     }
-
-
-
-
 
     .top-status-group {
       display: flex;
@@ -803,7 +812,7 @@
   </style>
 </head>
 <body>
-  <div class="screen-frame">
+  <div id="appRoot" class="screen-frame">
     <aside class="side-rail" aria-label="Menu lateral">
       <button id="railHome" class="rail-item selectable is-active" title="Início">
         <svg viewBox="0 0 24 24"><path d="M12 3.2 3 10.7V20h6v-6h6v6h6v-9.3l-9-7.5Z"/></svg>
@@ -924,6 +933,109 @@
   </div>
 
   <script>
+    // ===== FULLSCREEN + AUTO-GIRO LANDSCAPE (TELA INICIAL E ROMS) =====
+    let keepFullscreenActive = true;
+
+    function nudgeAddressBar() {
+      try {
+        window.scrollTo(0, 1);
+      } catch (_) {}
+    }
+
+    function lockLandscapeOrientation() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          const p = screen.orientation.lock("landscape");
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    function getFullscreenElement(doc = document) {
+      return (
+        doc.fullscreenElement ||
+        doc.webkitFullscreenElement ||
+        doc.mozFullScreenElement ||
+        doc.msFullscreenElement ||
+        null
+      );
+    }
+
+    function requestElementFullscreen(target, doc = document) {
+      if (!target || !keepFullscreenActive) return;
+      if (getFullscreenElement(doc)) return;
+
+      const fn =
+        target.requestFullscreen ||
+        target.webkitRequestFullscreen ||
+        target.mozRequestFullScreen ||
+        target.msRequestFullscreen;
+
+      if (typeof fn === "function") {
+        try {
+          const promise = fn.call(target, { navigationUI: "hide" });
+          if (promise && typeof promise.catch === "function") {
+            promise.catch(() => {});
+          }
+        } catch (_) {
+          try {
+            const fallbackPromise = fn.call(target);
+            if (fallbackPromise && typeof fallbackPromise.catch === "function") {
+              fallbackPromise.catch(() => {});
+            }
+          } catch (_) {}
+        }
+      }
+    }
+
+    function ensureFullscreenAndLandscape(target = document.documentElement, doc = document) {
+      lockLandscapeOrientation();
+      nudgeAddressBar();
+      if (!keepFullscreenActive) return;
+      if (!getFullscreenElement(doc)) {
+        requestElementFullscreen(target, doc);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      ensureFullscreenAndLandscape(document.documentElement, document);
+      setTimeout(() => ensureFullscreenAndLandscape(document.documentElement, document), 150);
+    });
+    window.addEventListener("load", () => {
+      ensureFullscreenAndLandscape(document.documentElement, document);
+      setTimeout(() => ensureFullscreenAndLandscape(document.documentElement, document), 300);
+    });
+
+    ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach(ev => {
+      document.addEventListener(ev, () => {
+        lockLandscapeOrientation();
+        if (keepFullscreenActive && document.visibilityState === "visible" && !getFullscreenElement(document)) {
+          setTimeout(() => {
+            if (keepFullscreenActive && !getFullscreenElement(document)) {
+              requestElementFullscreen(document.documentElement, document);
+            }
+          }, 120);
+        }
+      });
+    });
+
+    ["pointerdown", "touchstart", "click", "keydown"].forEach(ev => {
+      window.addEventListener(ev, () => {
+        ensureFullscreenAndLandscape(document.documentElement, document);
+      }, { passive: true });
+    });
+
+    window.addEventListener("focus", () => {
+      keepFullscreenActive = true;
+      ensureFullscreenAndLandscape(document.documentElement, document);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        keepFullscreenActive = true;
+        ensureFullscreenAndLandscape(document.documentElement, document);
+      }
+    });
+
     const PASTA_ROMS_GITHUB = "https://github.com/guinemi/ROMS-PS1-GBA";
     const PASTA_CAPAS_PADRAO = "capas";
 
@@ -1364,6 +1476,8 @@
       const jsTitle = JSON.stringify(title || (sys === "psx" ? "PlayStation 1" : "Game Boy Advance"));
       const jsUrl = JSON.stringify(rawUrl || "");
 
+      lockLandscapeOrientation();
+
       const win = window.open("", "_blank");
       if (win && win.document) {
         win.document.open();
@@ -1371,20 +1485,32 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, minimal-ui" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="screen-orientation" content="landscape" />
   <title>${safeTitle} — EmulatorJS</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
+    html {
       width: 100%;
       height: 100%;
       background: #05070b;
       overflow: hidden;
+    }
+    body {
+      width: 100vw;
+      height: 100dvh;
+      min-height: 100vh;
+      background: #05070b;
+      overflow: hidden;
       font-family: "Segoe UI", system-ui, sans-serif;
+      touch-action: manipulation;
     }
     #game {
       width: 100vw;
-      height: 100vh;
+      height: 100dvh;
     }
   </style>
 </head>
@@ -1401,11 +1527,85 @@
     if (romSource) {
       window.EJS_gameUrl = romSource;
     }
+
+    let lockRomFullscreen = true;
+
+    function forceRomLandscape() {
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          const p = screen.orientation.lock("landscape");
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } catch (_) {}
+      try { window.scrollTo(0, 1); } catch (_) {}
+    }
+
+    function getRomFsEl() {
+      return (
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement ||
+        null
+      );
+    }
+
+    function forceRomFullscreen() {
+      forceRomLandscape();
+      if (!lockRomFullscreen) return;
+      if (getRomFsEl()) return;
+
+      const target = document.documentElement;
+      const fn =
+        target.requestFullscreen ||
+        target.webkitRequestFullscreen ||
+        target.mozRequestFullScreen ||
+        target.msRequestFullscreen;
+
+      if (typeof fn === "function") {
+        try {
+          const p = fn.call(target, { navigationUI: "hide" });
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (_) {
+          try {
+            const p2 = fn.call(target);
+            if (p2 && typeof p2.catch === "function") p2.catch(() => {});
+          } catch (_) {}
+        }
+      }
+    }
+
+    ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach(ev => {
+      document.addEventListener(ev, () => {
+        forceRomLandscape();
+        if (lockRomFullscreen && document.visibilityState === "visible" && !getRomFsEl()) {
+          setTimeout(() => {
+            if (lockRomFullscreen && !getRomFsEl()) forceRomFullscreen();
+          }, 120);
+        }
+      });
+    });
+
+    ["pointerdown", "touchstart", "click", "keydown"].forEach(ev => {
+      window.addEventListener(ev, () => {
+        forceRomFullscreen();
+      }, { passive: true });
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      forceRomFullscreen();
+    });
+
     window.addEventListener("load", () => {
+      forceRomFullscreen();
       setTimeout(() => {
+        forceRomFullscreen();
         const c = document.querySelector("canvas");
         if (c && typeof c.focus === "function") c.focus();
       }, 600);
+      setTimeout(() => {
+        forceRomFullscreen();
+      }, 1800);
     });
   <\/script>
   <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
@@ -1413,12 +1613,20 @@
 </html>`);
         win.document.close();
         win.focus();
+        setTimeout(() => {
+          try {
+            if (win && typeof win.forceRomFullscreen === "function") {
+              win.forceRomFullscreen();
+            }
+          } catch (_) {}
+        }, 250);
       } else if (rawUrl && isWebUrl(rawUrl)) {
         window.open(rawUrl, "_blank", "noopener,noreferrer");
       }
     }
 
     function handleGameAction(item) {
+      ensureFullscreenAndLandscape(document.documentElement, document);
       const url = (item.link || "").trim();
       if (item.sistema === "psx" || item.sistema === "gba") {
         openEmulatorTab({
@@ -1448,6 +1656,8 @@
     }
 
     function setView(viewName) {
+      keepFullscreenActive = true;
+      ensureFullscreenAndLandscape(document.documentElement, document);
       currentView = viewName;
       if (viewName === "home") {
         homeView.classList.remove("hidden");
@@ -1714,6 +1924,7 @@
         };
         const prevClick = el.onclick;
         el.onclick = (e) => {
+          ensureFullscreenAndLandscape(document.documentElement, document);
           el.classList.remove("is-tapped");
           void el.offsetWidth;
           el.classList.add("is-tapped");
@@ -1724,9 +1935,11 @@
 
     railHome.addEventListener("click", () => setView("home"));
     document.getElementById("btnBack").addEventListener("click", () => {
+      ensureFullscreenAndLandscape(document.documentElement, document);
       if (currentView === "library") setView("home");
     });
     document.getElementById("btnSearch").addEventListener("click", () => {
+      ensureFullscreenAndLandscape(document.documentElement, document);
       if (currentView !== "library") setView("library");
       searchInput.classList.remove("hidden");
       searchInput.focus();
@@ -1777,13 +1990,17 @@
       chip.classList.toggle("is-connected", connected);
     }
 
-    window.addEventListener("gamepadconnected", () => setControllerConnected(true));
+    window.addEventListener("gamepadconnected", () => {
+      setControllerConnected(true);
+      ensureFullscreenAndLandscape(document.documentElement, document);
+    });
     window.addEventListener("gamepaddisconnected", () => {
       const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
       setControllerConnected(pads.length > 0);
     });
 
     window.addEventListener("keydown", (e) => {
+      ensureFullscreenAndLandscape(document.documentElement, document);
       if (isConfigOpen()) {
         if (e.key === "Escape") {
           e.preventDefault();
@@ -1828,7 +2045,6 @@
     function pollController() {
       requestAnimationFrame(pollController);
 
-      // só pausa se a aba estiver escondida (ex.: jogo aberto em outra aba)
       if (document.visibilityState === "hidden") return;
 
       const pad = getActivePad();
@@ -1843,7 +2059,6 @@
       const axX = pad.axes[0] || 0;
       const axY = pad.axes[1] || 0;
 
-      // direcional (hat) em controles fora do padrão Xbox (ex.: DInput)
       let hatUp = false, hatDown = false, hatLeft = false, hatRight = false;
       const hat = pad.axes[9];
       if (pad.mapping !== "standard" && typeof hat === "number" && hat <= 1.01) {
@@ -1856,6 +2071,10 @@
       const aPressed = !!pad.buttons[0]?.pressed;
       const bPressed = !!pad.buttons[1]?.pressed;
       const yPressed = !!pad.buttons[3]?.pressed;
+
+      if (aPressed || bPressed || yPressed || Math.abs(axX) > 0.55 || Math.abs(axY) > 0.55) {
+        ensureFullscreenAndLandscape(document.documentElement, document);
+      }
 
       if (isConfigOpen()) {
         if (bPressed && !prevBtns[1]) closeConfigModal();
@@ -1878,6 +2097,7 @@
     renderCards();
     applyFocus(focusIndex, false);
     carregarRomsDaPasta();
+    ensureFullscreenAndLandscape(document.documentElement, document);
     requestAnimationFrame(pollController);
   </script>
 </body>
