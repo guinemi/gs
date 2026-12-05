@@ -1,4 +1,1119 @@
-const map = getPlaytimeMap();
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interface Portátil — Estilo Console</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-outer: #0b0d12;
+      --bg-rail: rgba(13, 16, 22, 0.84);
+      --bg-tile: rgba(25, 29, 38, 0.82);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --border-focus: #ffffff;
+      --accent-green: #22c55e;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-outer);
+      color: var(--text-primary);
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes bootFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes cardTapPulse {
+      0% { transform: scale(1.035); }
+      50% { transform: scale(0.975); }
+      100% { transform: scale(1.035); }
+    }
+
+    .screen-frame {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      position: relative;
+      filter: saturate(1.14);
+      background:
+        linear-gradient(180deg, rgba(12, 15, 21, 0.58) 0%, rgba(10, 12, 17, 0.78) 100%),
+        url("https://4kwallpapers.com/images/walls/thumbs_3t/13302.png") center center / cover no-repeat;
+    }
+
+    .side-rail {
+      width: 48px;
+      background: var(--bg-rail);
+      backdrop-filter: blur(12px);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .rail-item {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      background: rgba(255, 255, 255, 0.02);
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: default;
+      position: relative;
+      opacity: 0.55;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .rail-item.selectable {
+      cursor: pointer;
+      opacity: 1;
+      color: #cbd5e1;
+    }
+
+    .rail-item svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .rail-item.is-active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .rail-item.is-active::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 7px;
+      bottom: 7px;
+      width: 3px;
+      border-radius: 999px;
+      background: #ffffff;
+    }
+
+    .rail-dot-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+    }
+
+    .rail-gap {
+      flex: 1;
+    }
+
+    .main-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+      height: 100%;
+      z-index: 2;
+    }
+
+    .top-bar {
+      min-height: 58px;
+      padding: 8px 34px 4px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: #f1f5f9;
+      flex-shrink: 0;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    .top-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .top-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      background: rgba(18, 22, 30, 0.55);
+      backdrop-filter: blur(8px);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .top-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    .lib-search-input {
+      background: rgba(15, 19, 27, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      outline: none;
+      width: 220px;
+      backdrop-filter: blur(8px);
+    }
+
+    .achievements-bar {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      gap: 14px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: rgba(15, 19, 27, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .ach-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      color: #f8fafc;
+    }
+
+    .ach-icon {
+      width: 16px;
+      height: 16px;
+      fill: #facc15;
+      flex-shrink: 0;
+    }
+
+    .ach-sep {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .top-status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      gap: 6px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(15, 19, 27, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .sys-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .battery-icon {
+      width: 19px;
+      height: 16px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .status-chip.is-offline .sys-icon {
+      opacity: 0.4;
+    }
+
+    .controller-chip {
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+      padding: 0 12px;
+      gap: 6px;
+    }
+
+    .controller-led {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #475569;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .controller-chip.is-connected {
+      background: rgba(20, 83, 45, 0.55);
+      border-color: rgba(74, 222, 128, 0.65);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
+    }
+
+    .controller-chip.is-connected .controller-led {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.95);
+    }
+
+    .clock {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .content-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 38px 34px 20px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    #homeView, #libraryView {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .section {
+      margin-bottom: 14px;
+      animation: bootFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .section.section-featured-grow {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0;
+      min-height: 165px;
+      animation-delay: 0.08s;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f8fafc;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+      flex-shrink: 0;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .jump-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding-right: 0;
+      align-items: start;
+    }
+
+    .jump-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      min-width: 0;
+    }
+
+    .jump-tile {
+      width: 100%;
+      aspect-ratio: 0.92 / 1;
+      transform: scale(0.70);
+      transform-origin: center;
+      border-radius: 12px;
+      background: var(--bg-tile);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      padding: 8px 10px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .jump-below-label {
+      margin-top: -16px;
+      max-width: 88%;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #ffffff;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.98);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      position: relative;
+      z-index: 3;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+    }
+
+    .jump-slot:has(.jump-tile.selectable:hover) .jump-below-label,
+    .jump-slot:has(.jump-tile.selectable.is-focused) .jump-below-label {
+      transform: translateY(3px) scale(1.05);
+    }
+
+    .tile-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+    }
+
+    .tile-auto-art {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 10px 28px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(56, 189, 248, 0.22), transparent 55%),
+        linear-gradient(155deg, rgba(24, 32, 48, 0.96), rgba(10, 14, 23, 0.98));
+    }
+
+    .tile-auto-art.is-psx {
+      background:
+        radial-gradient(circle at 75% 20%, rgba(168, 85, 247, 0.24), transparent 55%),
+        linear-gradient(155deg, rgba(30, 24, 52, 0.96), rgba(12, 11, 24, 0.98));
+    }
+
+    .tile-sys-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #86efac;
+    }
+
+    .tile-auto-title {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #f1f5f9;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tile-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 18, 24, 0.08) 30%, rgba(10, 12, 17, 0.9) 100%);
+    }
+
+    .tile-caption {
+      position: relative;
+      z-index: 2;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mosaic-tile {
+      background: rgba(16, 19, 26, 0.62);
+      backdrop-filter: blur(8px);
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .mosaic-cell {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      border-radius: 8px;
+      background: rgba(18, 21, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .mosaic-cell img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .featured-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      min-height: 145px;
+      align-items: stretch;
+    }
+
+    .featured-card {
+      height: 100%;
+      min-height: 145px;
+      border-radius: 14px;
+      background: var(--bg-tile);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      padding: 18px 20px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
+    }
+
+    .feat-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .feat-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 18, 24, 0.18) 0%, rgba(10, 12, 17, 0.9) 100%);
+    }
+
+    .featured-text {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .featured-text strong {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .featured-text span {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .library-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      animation: bootFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .library-count {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      background: rgba(15, 19, 27, 0.65);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 18px;
+      padding-right: 8px;
+      animation: bootFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .lib-card {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: var(--bg-tile);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      padding: 10px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .empty-library {
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      padding: 24px 0;
+    }
+
+    .jump-tile.selectable:hover,
+    .jump-tile.selectable.is-focused {
+      border-color: var(--border-focus);
+      transform: translateY(-3px) scale(0.74);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 14px 28px rgba(0, 0, 0, 0.75);
+      z-index: 5;
+    }
+
+    .selectable:hover,
+    .selectable.is-focused {
+      border-color: var(--border-focus);
+      transform: translateY(-4px) scale(1.035);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 14px 28px rgba(0, 0, 0, 0.75);
+      z-index: 5;
+    }
+
+    .featured-card.selectable:hover,
+    .featured-card.selectable.is-focused,
+    .lib-card.selectable:hover,
+    .lib-card.selectable.is-focused {
+      transform: translateY(3px) scale(1.015);
+    }
+
+    .selectable:hover .tile-cover,
+    .selectable.is-focused .tile-cover {
+      transform: scale(1.08);
+    }
+
+    .selectable:hover .tile-caption,
+    .selectable.is-focused .tile-caption {
+      transform: translateX(3px);
+    }
+
+    .selectable.is-tapped {
+      animation: cardTapPulse 0.22s ease;
+    }
+
+    .cfg-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 14, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .cfg-card {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(16, 20, 29, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cfg-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .cfg-card p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .cfg-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cfg-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(9, 12, 18, 0.9);
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .cfg-input:focus {
+      border-color: #ffffff;
+    }
+
+    .cfg-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .cfg-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(25, 31, 44, 0.9);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cfg-btn.primary {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: #07120a;
+    }
+
+    /* Subjanela flutuante da ROM */
+    .rom-subwindow-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 6, 10, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .rom-subwindow {
+      width: 100%;
+      height: 100%;
+      max-width: 1120px;
+      max-height: 680px;
+      background: #090c12;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .rom-subwindow-header {
+      height: 44px;
+      padding: 0 14px;
+      background: rgba(15, 19, 27, 0.98);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .rom-subwindow-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rom-subwindow-status {
+      font-size: 12px;
+      color: #86efac;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .rom-subwindow-close {
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .rom-subwindow-body {
+      flex: 1;
+      width: 100%;
+      height: calc(100% - 44px);
+      position: relative;
+      background: #05070a;
+    }
+
+    .bottom-shortcuts {
+      position: absolute;
+      right: 28px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #e2e8f0;
+      pointer-events: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .shortcut {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .key-circle {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen-frame">
+    <aside class="side-rail" aria-label="Menu lateral">
+      <button id="railHome" class="rail-item selectable is-active" title="Início">
+        <svg viewBox="0 0 24 24"><path d="M12 3.2 3 10.7V20h6v-6h6v6h6v-9.3l-9-7.5Z"/></svg>
+      </button>
+      <button id="railConfig" class="rail-item selectable" title="Configurações — Repositório / Pasta das ROMs">
+        <svg viewBox="0 0 24 24"><path d="M19.1 12.9a7.6 7.6 0 0 0 0-1.8l2.1-1.6-2-3.5-2.5 1a7.8 7.8 0 0 0-1.5-.9L14.8 3h-3.6l-.4 2.5a7.8 7.8 0 0 0-1.5.9l-2.5-1-2 3.5 2.1 1.6a7.6 7.6 0 0 0 0 1.8l-2.1 1.6 2 3.5 2.5-1c.5.4 1 .7 1.5.9l.4 2.5h3.6l.4-2.5c.5-.2 1-.5 1.5-.9l2.5 1 2-3.5-2.1-1.6ZM12 15.2A3.2 3.2 0 1 1 15.2 12 3.2 3.2 0 0 1 12 15.2Z"/></svg>
+      </button>
+      <button class="rail-item" title="Nuvem" aria-disabled="true">
+        <svg viewBox="0 0 24 24"><path d="M6.5 19h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.7 8.4 4 4 0 0 0 6.5 19Z"/></svg>
+      </button>
+      <button class="rail-item" title="Loja" aria-disabled="true">
+        <svg viewBox="0 0 24 24"><path d="M7 7V6a5 5 0 0 1 10 0v1h3v13H4V7h3Zm2 0h6V6a3 3 0 0 0-6 0v1Z"/></svg>
+      </button>
+      <button class="rail-item" title="Perfil" aria-disabled="true">
+        <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z"/></svg>
+      </button>
+
+      <div class="rail-gap"></div>
+
+      <button class="rail-item" title="Atualizações" aria-disabled="true">
+        <span class="rail-dot-badge"></span>
+        <svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6v-5a7 7 0 0 0-14 0v5l-2 2v1h18v-1l-2-2Z"/></svg>
+      </button>
+      <button class="rail-item" title="Mais" aria-disabled="true">
+        <svg viewBox="0 0 24 24"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 19h14" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </aside>
+
+    <div class="main-panel">
+      <header class="top-bar">
+        <div class="top-nav-group">
+          <button id="btnBack" class="top-btn selectable" title="Voltar">‹</button>
+          <button id="btnSearch" class="top-btn selectable" title="Pesquisar">
+            <svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.24 4.25-1.41 1.41-4.25-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+          </button>
+          <input type="text" id="searchInput" class="lib-search-input hidden" placeholder="Buscar na Game Library..." />
+        </div>
+
+        <div id="achievementsBar" class="achievements-bar" aria-label="Conquistas e tempo de jogo">
+          <span class="ach-stat" title="Conquistas">
+            <svg class="ach-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 4h-1V3H7v1H6a2 2 0 0 0-2 2v2a4 4 0 0 0 3.2 3.92A5.01 5.01 0 0 0 11 15.9V18H8v2h8v-2h-3v-2.1a5.01 5.01 0 0 0 3.8-3.98A4 4 0 0 0 20 8V6a2 2 0 0 0-2-2ZM6 8V6h1v3.83A2 2 0 0 1 6 8Zm12 0a2 2 0 0 1-1 1.83V6h1v2Z"/>
+            </svg>
+            <span id="achTrophies">0/0</span>
+          </span>
+          <span class="ach-sep"></span>
+          <span id="achPlaytime" class="ach-stat" title="Tempo jogado neste jogo">0.0h</span>
+          <span class="ach-sep"></span>
+          <span id="achPoints" class="ach-stat" title="Pontos">0 pts</span>
+        </div>
+
+        <div class="top-status-group">
+          <div id="controllerStatus" class="status-chip controller-chip" title="Controle">
+            <svg class="sys-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6.8 6.5h10.4a4.8 4.8 0 0 1 4.73 5.56l-.68 4.4A2.5 2.5 0 0 1 16.5 18l-2.3-2.3h-4.4L7.5 18a2.5 2.5 0 0 1-4.75-1.54l-.68-4.4A4.8 4.8 0 0 1 6.8 6.5Zm1.7 3.2v1.6H6.9v1.6h1.6v1.6h1.6v-1.6h1.6v-1.6h-1.6V9.7H8.5Zm7.8 2.4a1.15 1.15 0 1 0 0-2.3 1.15 1.15 0 0 0 0 2.3Zm2.2-1.9a1.15 1.15 0 1 0-2.3 0 1.15 1.15 0 0 0 2.3 0Z"/>
+            </svg>
+            <span id="controllerLed" class="controller-led" aria-hidden="true"></span>
+          </div>
+
+          <div id="netStatus" class="status-chip" title="Internet">
+            <svg class="sys-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.2 8.6a15 15 0 0 1 19.6 0"/>
+              <path d="M5.7 12.3a10 10 0 0 1 12.6 0"/>
+              <path d="M9.2 16a5 5 0 0 1 5.6 0"/>
+              <circle cx="12" cy="19.3" r="1.25" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+
+          <div id="batteryStatus" class="status-chip" title="Bateria">
+            <svg class="battery-icon" viewBox="0 0 22 14" fill="none" aria-hidden="true">
+              <rect x="1" y="2" width="17.5" height="10" rx="2.4" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M20.3 5.2v3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <rect id="batteryFill" x="2.8" y="3.8" width="13.9" height="6.4" rx="1.1" fill="#f8fafc"/>
+            </svg>
+          </div>
+
+          <div class="status-chip">
+            <span id="clock" class="clock">7:10 AM</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <div id="homeView">
+          <section class="section">
+            <h2 class="section-title">Jump back in</h2>
+            <div id="jumpRow" class="jump-row"></div>
+          </section>
+
+          <section class="section section-featured-grow">
+            <h2 class="section-title">Featured</h2>
+            <div id="featuredRow" class="featured-row"></div>
+          </section>
+        </div>
+
+        <div id="libraryView" class="hidden">
+          <div class="library-head">
+            <h2 class="section-title" style="margin-bottom: 0;">Game Library</h2>
+            <span id="libraryCount" class="library-count">0 itens</span>
+          </div>
+          <div id="libraryGrid" class="library-grid"></div>
+          <p id="emptyLibrary" class="empty-library hidden">Nenhum jogo encontrado.</p>
+        </div>
+      </main>
+
+      <div class="bottom-shortcuts">
+        <span class="shortcut"><i class="key-circle">B</i> Back</span>
+        <span class="shortcut"><i class="key-circle">Y</i> Search</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configurações -->
+  <div id="configModal" class="cfg-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+    <div class="cfg-card">
+      <h3 id="cfgTitle">Repositório / Pastas de ROMs e Capas</h3>
+      <p>Informe o repositório ou pasta das ROMs no GitHub e o nome da pasta ou arquivo de capas no mesmo repositório (padrão: <code>capas</code>).</p>
+      <label class="cfg-label">
+        Link do repositório ou pasta das ROMs no GitHub
+        <input type="text" id="romHostInput" class="cfg-input" placeholder="https://github.com/guinemi/ROMS-PS1-GBA" />
+      </label>
+      <label class="cfg-label">
+        Pasta ou arquivo de capas no mesmo repositório
+        <input type="text" id="coverFolderInput" class="cfg-input" placeholder="capas" />
+      </label>
+      <div class="cfg-actions">
+        <button id="btnCancelConfig" class="cfg-btn">Cancelar</button>
+        <button id="btnSaveConfig" class="cfg-btn primary">Salvar e carregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subjanela do Jogo / ROM -->
+  <div id="romSubwindowBackdrop" class="rom-subwindow-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="romSubwindowTitle">
+    <div id="romSubwindow" class="rom-subwindow" tabindex="0">
+      <div class="rom-subwindow-header">
+        <span id="romSubwindowTitle" class="rom-subwindow-title">ROM</span>
+        <span id="romSubwindowPadStatus" class="rom-subwindow-status">Aguardando controle...</span>
+        <button id="btnCloseRomSubwindow" class="rom-subwindow-close">Fechar (B)</button>
+      </div>
+      <div id="romSubwindowBody" class="rom-subwindow-body" tabindex="0"></div>
+    </div>
+  </div>
+
+  <script>
+    const PASTA_ROMS_GITHUB = "https://github.com/guinemi/ROMS-PS1-GBA";
+    const PASTA_CAPAS_PADRAO = "capas";
+
+    const XBOX_WALLPAPERS = [
+      "https://xboxwire.thesourcemediaassets.com/sites/8/2026/12/FY26-Social-FPD_12-3-2026_1920x1080-b4f2f8c938b320f21cf2.jpg",
+      "https://xboxwire.thesourcemediaassets.com/sites/8/2026/06/XBOX_GamePass_Announcement_16x9_06.16.2026_PT-BR-1512c80905b21cb902c1.jpg",
+      "https://criticalhits.com.br/wp-content/uploads/2023/03/xbox-game-pass-02.jpg",
+      "https://xboxwire.thesourcemediaassets.com/sites/8/2026/06/HERO-792e4ff38fced0e3db23.jpg",
+      "https://f.i.uol.com.br/fotografia/2024/06/10/17180345126667205029890_1718034512_3x2_rt.jpg",
+      "https://img.odcdn.com.br/wp-content/uploads/2026/07/XBox-ChatGPT-1920x1080.png"
+    ];
+
+    const GFN_WALLPAPERS = [
+      "https://sm.ign.com/ign_in/screenshot/default/nvidia-geforce-now_ykaj.jpg",
+      "https://s2-techtudo.glbimg.com/5AQBNW9b2dVnZ0zM0jQgwyEl8E0=/0x0:1458x812/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2021/X/H/UMXGu2TMA3dxfsBbGuvg/geforce-now-jogos.jpg",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSSjKF2dvIM6O_TtbrSHeApBbvLyF1ygAg6AfsIjS2NoJj3Vybgz3daX60&s=10",
+      "https://www.acidadeon.com/tudoep/wp-content/uploads/sites/10/2026/08/unnamed-2026-08-06T153121.172.jpg",
+      "https://s2-techtudo.glbimg.com/ktMT9FlsjwBiZty48LvcN4icnGU=/0x0:1200x675/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_08fbf48bc0524877943fe86e43087e7a/internal_photos/bs/2026/K/l/aF89D5RvCXTKXztw1cNA/geforce-now-10-jogos.jpg",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS7SrzqgFyjbbv1DKUWAh0t9EjsLdhBOJxRvGKsNrdAL4r_jeMX_AV5FmhI&s=10",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXxByDqrzaX_AIZrigbik03Lvo3hQIKGYalYmkVrhjNMcd0Q8ATHQOPKs&s=10",
+      "https://cdn.mos.cms.futurecdn.net/uvkW9YeGk7Dhuc5VnUCPkW.png",
+      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7dNYcJXGpnZmmg80CImEl1KXS5kibqe8igzPnoDailI_Rq1qzUYztQZc&s=10"
+    ];
+
+    const DESTAQUES = [
+      {
+        nome: "XBOX GAME STORE",
+        capa: XBOX_WALLPAPERS[0],
+        wallpapers: XBOX_WALLPAPERS,
+        link: "https://play.xbox.com/gallery/games"
+      },
+      {
+        nome: "GEFORCE NOW STORE",
+        capa: GFN_WALLPAPERS[0],
+        wallpapers: GFN_WALLPAPERS,
+        link: "https://play.geforcenow.com/mall/#/layout/games/gameSectionGrid"
+      }
+    ];
+
+    const EXTENSOES_ROM = ["gba", "zip", "chd", "pbp", "iso", "bin", "cue"];
+    const EXTENSOES_CAPA_IMG = ["png", "jpg", "jpeg", "webp", "gif"];
+    const ROM_SOURCE_STORAGE_KEY = "portable_ui_github_rom_source_v1";
+    const COVER_FOLDER_STORAGE_KEY = "portable_ui_github_cover_folder_v1";
+    const PLAYTIME_STORAGE_KEY = "portable_ui_game_playtime_seconds_v1";
+
+    let JOGOS_LIB = [];
+    let JOGOS = [...DESTAQUES];
+
+    const jumpRow = document.getElementById("jumpRow");
+    const featuredRow = document.getElementById("featuredRow");
+    const libraryGrid = document.getElementById("libraryGrid");
+    const libraryCount = document.getElementById("libraryCount");
+    const emptyLibrary = document.getElementById("emptyLibrary");
+    const homeView = document.getElementById("homeView");
+    const libraryView = document.getElementById("libraryView");
+    const searchInput = document.getElementById("searchInput");
+    const btnBack = document.getElementById("btnBack");
+    const btnSearch = document.getElementById("btnSearch");
+
+    const achTrophies = document.getElementById("achTrophies");
+    const achPlaytime = document.getElementById("achPlaytime");
+    const achPoints = document.getElementById("achPoints");
+
+    const railHome = document.getElementById("railHome");
+    const railConfig = document.getElementById("railConfig");
+    const configModal = document.getElementById("configModal");
+    const romHostInput = document.getElementById("romHostInput");
+    const coverFolderInput = document.getElementById("coverFolderInput");
+    const btnCancelConfig = document.getElementById("btnCancelConfig");
+    const btnSaveConfig = document.getElementById("btnSaveConfig");
+
+    const romSubwindowBackdrop = document.getElementById("romSubwindowBackdrop");
+    const romSubwindow = document.getElementById("romSubwindow");
+    const romSubwindowTitle = document.getElementById("romSubwindowTitle");
+    const romSubwindowPadStatus = document.getElementById("romSubwindowPadStatus");
+    const romSubwindowBody = document.getElementById("romSubwindowBody");
+    const btnCloseRomSubwindow = document.getElementById("btnCloseRomSubwindow");
+
+    let currentView = "home";
+    let focusIndex = 0;
+    let mosaicOffset = 0;
+    let hoveredHomeGame = null;
+    let activeLaunchedGame = null;
+    let launchStartMs = null;
+
+    function getPlaytimeMap() {
+      try {
+        const raw = localStorage.getItem(PLAYTIME_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function savePlaytimeMap(map) {
+      try {
+        localStorage.setItem(PLAYTIME_STORAGE_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
+    function getGameKey(game) {
+      if (!game) return "";
+      return (game.link || game.nome || "").trim().toLowerCase();
+    }
+
+    function getGamePlaytimeSeconds(game) {
+      const key = getGameKey(game);
+      if (!key) return 0;
+      const map = getPlaytimeMap();
       const val = Number(map[key] || 0);
       return Number.isFinite(val) && val > 0 ? val : 0;
     }
@@ -33,9 +1148,7 @@ const map = getPlaytimeMap();
       const targetGame = getDisplayGameForHud();
       const secs = getLivePlaytimeSeconds(targetGame);
       const hours = (secs / 3600).toFixed(1);
-      if (achPlaytime) {
-        achPlaytime.textContent = `${hours}h`;
-      }
+      if (achPlaytime) achPlaytime.textContent = `${hours}h`;
       const unlocked = Math.min(20, Math.floor(secs / 600));
       const pts = unlocked * 25;
       if (achTrophies) achTrophies.textContent = `${unlocked}/20`;
@@ -94,8 +1207,9 @@ const map = getPlaytimeMap();
       return box;
     }
 
-    function abrirPlayerEmulador(game) {
+    function abrirSubjanelaRom(game) {
       if (!game || !game.romUrl) return;
+
       if (activeLaunchedGame && launchStartMs) {
         addGamePlaytimeSeconds(activeLaunchedGame, (Date.now() - launchStartMs) / 1000);
       }
@@ -103,52 +1217,11 @@ const map = getPlaytimeMap();
       launchStartMs = Date.now();
       updateAchievementsHud();
 
-      let overlay = document.getElementById("emuOverlay");
-      if (!overlay) {
-        overlay = document.createElement("div");
-        overlay.id = "emuOverlay";
-        overlay.style.cssText = `
-          position:fixed;inset:0;z-index:80;background:#07090e;
-          display:flex;flex-direction:column;
-        `;
+      romSubwindowTitle.textContent = `${game.nome} (${game.tag || "ROM"})`;
+      romSubwindowBackdrop.classList.remove("hidden");
+      romSubwindowBody.innerHTML = `<div id="romSubwindowMount" style="width:100%;height:100%;"></div>`;
 
-        const bar = document.createElement("div");
-        bar.style.cssText = `
-          height:44px;background:rgba(13,16,22,0.95);border-bottom:1px solid rgba(255,255,255,0.12);
-          display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff;font-size:13px;
-        `;
-
-        const titleEl = document.createElement("span");
-        titleEl.id = "emuTitle";
-        titleEl.style.fontWeight = "700";
-
-        const closeBtn = document.createElement("button");
-        closeBtn.textContent = "Sair do Jogo (B)";
-        closeBtn.style.cssText = `
-          background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;
-        `;
-        closeBtn.onclick = fecharPlayerEmulador;
-
-        bar.appendChild(titleEl);
-        bar.appendChild(closeBtn);
-
-        const container = document.createElement("div");
-        container.id = "emuContainer";
-        container.style.cssText = "flex:1;width:100%;height:calc(100% - 44px);position:relative;";
-
-        overlay.appendChild(bar);
-        overlay.appendChild(container);
-        document.body.appendChild(overlay);
-      }
-
-      overlay.classList.remove("hidden");
-      overlay.style.display = "flex";
-      document.getElementById("emuTitle").textContent = game.nome;
-
-      const container = document.getElementById("emuContainer");
-      container.innerHTML = `<div id="emuTarget" style="width:100%;height:100%;"></div>`;
-
-      window.EJS_player = "#emuTarget";
+      window.EJS_player = "#romSubwindowMount";
       window.EJS_core = game.core || "gba";
       window.EJS_gameName = game.nome;
       window.EJS_color = "#22c55e";
@@ -156,43 +1229,65 @@ const map = getPlaytimeMap();
       window.EJS_gameUrl = game.romUrl;
       window.EJS_startOnLoaded = true;
 
-      const oldScript = document.getElementById("ejsLoaderScript");
+      const oldScript = document.getElementById("ejsSubwindowLoader");
       if (oldScript) oldScript.remove();
 
       const script = document.createElement("script");
-      script.id = "ejsLoaderScript";
+      script.id = "ejsSubwindowLoader";
       script.src = "https://cdn.emulatorjs.org/stable/data/loader.js";
       script.onload = () => {
         setTimeout(() => {
-          const canvas = document.querySelector("#emuTarget canvas");
+          const canvas = romSubwindowBody.querySelector("canvas");
           if (canvas) {
             canvas.setAttribute("tabindex", "0");
             canvas.focus({ preventScroll: true });
+          } else {
+            romSubwindowBody.focus({ preventScroll: true });
           }
-        }, 600);
+          sincronizarControleNaSubjanela();
+        }, 500);
       };
-      document.body.appendChild(script);
+      romSubwindowBody.appendChild(script);
+      romSubwindowBody.focus({ preventScroll: true });
+      sincronizarControleNaSubjanela();
     }
 
-    function fecharPlayerEmulador() {
-      const overlay = document.getElementById("emuOverlay");
-      if (!overlay) return;
+    function fecharSubjanelaRom() {
+      if (romSubwindowBackdrop.classList.contains("hidden")) return;
       if (activeLaunchedGame && launchStartMs) {
         addGamePlaytimeSeconds(activeLaunchedGame, (Date.now() - launchStartMs) / 1000);
         activeLaunchedGame = null;
         launchStartMs = null;
         updateAchievementsHud();
       }
-      overlay.classList.add("hidden");
-      overlay.style.display = "none";
-      const container = document.getElementById("emuContainer");
-      if (container) container.innerHTML = "";
+      romSubwindowBackdrop.classList.add("hidden");
+      romSubwindowBody.innerHTML = "";
+      applyFocus();
+    }
+
+    function sincronizarControleNaSubjanela() {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const gp = pads && Array.from(pads).find((p) => p && p.connected);
+      if (!gp) {
+        romSubwindowPadStatus.textContent = "Controle não detectado";
+        return;
+      }
+      romSubwindowPadStatus.textContent = `Controle ativo: ${gp.id || "Gamepad"}`;
+      try {
+        if (typeof GamepadEvent === "function") {
+          window.dispatchEvent(new GamepadEvent("gamepadconnected", { gamepad: gp, bubbles: true }));
+        } else {
+          window.dispatchEvent(new Event("gamepadconnected"));
+        }
+      } catch (_) {
+        window.dispatchEvent(new Event("gamepadconnected"));
+      }
     }
 
     function ativarJogo(game) {
       if (!game) return;
       if (game.romUrl) {
-        abrirPlayerEmulador(game);
+        abrirSubjanelaRom(game);
       } else if (game.link) {
         window.location.href = game.link;
       }
@@ -499,20 +1594,33 @@ const map = getPlaytimeMap();
       }
     }
 
-    // Loop nativo de leitura do GameSir X5 (sem depender de outro navegador ou about:blank)
     let padButtonsPrev = [];
     let padLastNav = 0;
+    let lastConnectedPadId = "";
+
     function pollGamepad(now) {
       const pads = navigator.getGamepads ? navigator.getGamepads() : [];
       const gp = pads && Array.from(pads).find((p) => p && p.connected);
       const chip = document.getElementById("controllerStatus");
+      const subwindowOpen = !romSubwindowBackdrop.classList.contains("hidden");
 
       if (gp) {
         chip && chip.classList.add("is-connected");
-        const emuOverlay = document.getElementById("emuOverlay");
-        const emuAberto = emuOverlay && !emuOverlay.classList.contains("hidden");
+        const padKey = `${gp.id}:${gp.index}`;
+        if (padKey !== lastConnectedPadId) {
+          lastConnectedPadId = padKey;
+          sincronizarControleNaSubjanela();
+        }
 
-        if (!emuAberto && now - padLastNav > 180) {
+        if (subwindowOpen) {
+          if (now - padLastNav > 150) {
+            sincronizarControleNaSubjanela();
+            if (gp.buttons[1]?.pressed && !padButtonsPrev[1]) {
+              fecharSubjanelaRom();
+              padLastNav = now + 260;
+            }
+          }
+        } else if (now - padLastNav > 180) {
           const axX = gp.axes[0] || 0;
           const axY = gp.axes[1] || 0;
           if (gp.buttons[15]?.pressed || axX > 0.6) {
@@ -542,14 +1650,15 @@ const map = getPlaytimeMap();
             searchInput.focus();
             padLastNav = now + 200;
           }
-        } else if (emuAberto && gp.buttons[1]?.pressed && !padButtonsPrev[1] && now - padLastNav > 350) {
-          fecharPlayerEmulador();
-          padLastNav = now + 250;
         }
 
         padButtonsPrev = gp.buttons.map((b) => Boolean(b && b.pressed));
       } else {
+        lastConnectedPadId = "";
         chip && chip.classList.remove("is-connected");
+        if (subwindowOpen) {
+          romSubwindowPadStatus.textContent = "Controle não detectado";
+        }
       }
 
       requestAnimationFrame(pollGamepad);
@@ -589,9 +1698,11 @@ const map = getPlaytimeMap();
       carregarJogosDoGithub();
     });
 
+    btnCloseRomSubwindow.addEventListener("click", fecharSubjanelaRom);
+
     btnBack.addEventListener("click", () => {
-      if (document.getElementById("emuOverlay") && !document.getElementById("emuOverlay").classList.contains("hidden")) {
-        fecharPlayerEmulador();
+      if (!romSubwindowBackdrop.classList.contains("hidden")) {
+        fecharSubjanelaRom();
       } else if (currentView === "library") {
         goHome();
       }
@@ -616,6 +1727,15 @@ const map = getPlaytimeMap();
         }
         return;
       }
+
+      if (!romSubwindowBackdrop.classList.contains("hidden")) {
+        if (e.key === "Escape" || e.key === "Backspace") {
+          e.preventDefault();
+          fecharSubjanelaRom();
+        }
+        return;
+      }
+
       if (e.key === "ArrowRight") { e.preventDefault(); moveFocus(1); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); moveFocus(-1); }
       else if (e.key === "ArrowDown") { e.preventDefault(); moveFocus(5); }
@@ -624,8 +1744,6 @@ const map = getPlaytimeMap();
       else if (e.key === "Escape" || e.key === "Backspace") {
         if (!configModal.classList.contains("hidden")) {
           btnCancelConfig.click();
-        } else if (document.getElementById("emuOverlay") && !document.getElementById("emuOverlay").classList.contains("hidden")) {
-          fecharPlayerEmulador();
         } else if (currentView === "library") {
           goHome();
         }
@@ -633,7 +1751,7 @@ const map = getPlaytimeMap();
     });
 
     setInterval(() => {
-      if (JOGOS_LIB.length > 4 && currentView === "home") {
+      if (JOGOS_LIB.length > 4 && currentView === "home" && romSubwindowBackdrop.classList.contains("hidden")) {
         mosaicOffset = (mosaicOffset + 1) % JOGOS_LIB.length;
         renderJumpRow();
         applyFocus();
